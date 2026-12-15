@@ -56,6 +56,17 @@ python scripts/analyze.py                      # results/comparison.csv ve fig_*
 
 Her koşunun SUMO çıktıları (`tripinfo`, `summary`, `queue`) ve ayarları `results/<run_id>_*` dosyalarına kaydedilir. Trafik metrikleri Spark'tan değil, SUMO'nun kendi çıktılarından hesaplanır.
 
+### Eşiklerin belirlenmesi
+
+Eşikler, asıl deneylerden **önce**, normal senaryonun kuyruk dağılımından belirlenir:
+
+```bash
+python scripts/run_experiments.py --scenarios normal surge --modes fixed --seeds 1 2
+docker compose run --rm --no-deps -v ./scripts:/scripts decision-service python /scripts/calibrate_thresholds.py --normal normal_fixed_seed1 normal_fixed_seed2 --surge surge_fixed_seed1 surge_fixed_seed2
+```
+
+Script, `high_enter` değerini normal trafiğin p95'i, `medium_enter` değerini p75'i olarak önerir. Çıkış eşikleri giriş değerinin yaklaşık %70'idir. Önerilen blok `config/config.yaml` dosyasına elle kopyalanır, ardından `docker compose restart decision-service` çalıştırılır. Yoğunluk dönemindeki medyan kuyruk önerilen eşiğin altında kalırsa script uyarı verir.
+
 | Senaryo | Açıklama |
 |---|---|
 | `normal` | Temel talep |
