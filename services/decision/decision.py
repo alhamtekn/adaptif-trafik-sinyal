@@ -10,7 +10,8 @@ fixed modda komut göndermez.
 import json
 import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 
 import clickhouse_connect
 import yaml
@@ -28,11 +29,16 @@ PROG = CFG["programs"]
 class TlsState:
     level: str = "low"
     high_streak: int = 0
-    last_window_end: str = ""
+    last_evaluated_end: int = 0        # değerlendirilen son pencerenin bitişi (ms)
+    data_time: int = 0                 # bu kavşaktan görülen en yeni ölçüm zamanı (ms)
     last_switch_sim: float = -1e9
     program: str = PROG["normal"]
-    pending: dict | None = None        # henüz kapanmamış pencerenin son güncellemesi
+    pending: dict = field(default_factory=dict)   # bitiş(ms) -> pencerenin en güncel hali
 
+
+def to_ms(ts: str) -> int:
+    """Spark'ın to_json çıktısındaki zaman damgası ('2026-12-14T08:44:24.000Z') -> epoch ms."""
+    return int(datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() * 1000)
 
 def level_of(q: float, prev: str) -> str:
     """Histerezis: üst düzeye çıkmak için *_enter, düzeyde kalmak için daha düşük *_exit eşiği."""
@@ -93,45 +99,48 @@ def main() -> None:
         key = (m["run_id"], m["tls_id"])
         st = states.setdefault(key, TlsState())
 
-        # Spark 'update' modu, henüz kapanmamış (az veri içeren) pencereyi de gönderir.
-        # Bir pencereyi ancak daha yeni bir pencere başladığında (yani veri zamanı o pencerenin
-        # sonunu geçtiğinde) TAMAMLANMIŞ sayıp değerlendiriyoruz. Ek gecikme: en fazla bir SLIDE.
-        if m["window_end"] < st.last_window_end:
-            continue                       # eski pencerenin geç güncellemesi
-        if m["window_end"] == st.last_window_end:
-            st.pending = m                 # açık pencerenin güncel hali
-            continue
-        done, st.pending, st.last_window_end = st.pending, m, m["window_end"]
-        if done is None:
-            continue
-        m = done                           # bundan sonrası tamamlanmış pencere üzerinden
+        # Spark 'update' modu, henüz kapanmamış pencereleri de (eksik veriyle) gönderir.
+        # Kayan pencerede yeni bir pencerenin başlaması öncekinin bittiği anlamına GELMEZ.
+        # Bir pencere ancak bu kavşaktan gelen veri zamanı pencerenin bitişini geçtiğinde
+        # tamamlanmış sayılır; o ana kadar en güncel hali bekletilir.
+        end_ms = to_ms(m["window_end"])
+        if end_ms <= st.last_evaluated_end:
+            continue                                   # değerlendirilmiş pencerenin geç güncellemesi
+        st.pending[end_ms] = m
+        st.data_time = max(st.data_time, int(m["last_produced_at"]))
+        for done_end in sorted(e for e in st.pending if e <= st.data_time):
+            done = st.pending.pop(done_end)
+            st.last_evaluated_end = done_end
+            evaluate(st, done, ch, producer)
 
-        st.level = level_of(m["avg_queue"], st.level)
-        st.high_streak = st.high_streak + 1 if st.level == "high" else 0
 
-        if m["mode"] != "adaptive":
-            continue
+def evaluate(st: TlsState, m: dict, ch, producer) -> None:
+    """Tamamlanmış bir pencere için düzeyi günceller ve gerekirse plan değişikliği gönderir."""
+    st.level = level_of(m["avg_queue"], st.level)
+    st.high_streak = st.high_streak + 1 if st.level == "high" else 0
 
-        want = target_program(st.level, m)
-        streak_ok = st.level != "high" or st.high_streak >= CTRL["n_consecutive"]
-        interval_ok = m["sim_time"] - st.last_switch_sim >= CTRL["min_control_interval_s"]
-        if want == st.program or not (streak_ok and interval_ok):
-            continue
+    if m["mode"] != "adaptive":
+        return
 
-        cmd = {"run_id": m["run_id"], "tls_id": m["tls_id"], "program": want, "reason": st.level,
-               "decided_at": now_ms(), "source_produced_at": m["last_produced_at"],
-               "sim_time": m["sim_time"], "avg_queue": m["avg_queue"]}
-        producer.produce(E["TOPIC_COMMANDS"], key=m["tls_id"], value=json.dumps(cmd))
-        producer.poll(0)
-        ch.insert("decisions",
-                  [(cmd["run_id"], cmd["tls_id"], want, st.program, st.level, float(m["avg_queue"]),
-                    cmd["decided_at"], float(m["sim_time"]))],
-                  column_names=["run_id", "tls_id", "program", "prev_program", "reason", "avg_queue",
-                                "decided_at", "sim_time"])
-        print(f"{m['run_id']} {m['tls_id']}: {st.program} -> {want} "
-              f"(düzey={st.level}, kuyruk={m['avg_queue']:.1f}, t={m['sim_time']:.0f})", flush=True)
-        st.program, st.last_switch_sim = want, m["sim_time"]
+    want = target_program(st.level, m)
+    streak_ok = st.level != "high" or st.high_streak >= CTRL["n_consecutive"]
+    interval_ok = m["sim_time"] - st.last_switch_sim >= CTRL["min_control_interval_s"]
+    if want == st.program or not (streak_ok and interval_ok):
+        return
 
+    cmd = {"run_id": m["run_id"], "tls_id": m["tls_id"], "program": want, "reason": st.level,
+           "decided_at": now_ms(), "source_produced_at": m["last_produced_at"],
+           "sim_time": m["sim_time"], "avg_queue": m["avg_queue"]}
+    producer.produce(E["TOPIC_COMMANDS"], key=m["tls_id"], value=json.dumps(cmd))
+    producer.poll(0)
+    ch.insert("decisions",
+              [(cmd["run_id"], cmd["tls_id"], want, st.program, st.level, float(m["avg_queue"]),
+                cmd["decided_at"], float(m["sim_time"]))],
+              column_names=["run_id", "tls_id", "program", "prev_program", "reason", "avg_queue",
+                            "decided_at", "sim_time"])
+    print(f"{m['run_id']} {m['tls_id']}: {st.program} -> {want} "
+          f"(düzey={st.level}, kuyruk={m['avg_queue']:.1f}, t={m['sim_time']:.0f})", flush=True)
+    st.program, st.last_switch_sim = want, m["sim_time"]
 
 if __name__ == "__main__":
     main()
