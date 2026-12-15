@@ -49,10 +49,13 @@ def level_of(q: float, prev: str) -> str:
     return "low"
 
 
-def target_program(level: str, m: dict) -> str:
+def target_program(level: str, m: dict, current: str) -> str:
     if level == "high":
         return PROG["main_priority"] if m["avg_queue_main"] >= m["avg_queue_side"] else PROG["side_priority"]
-    return CTRL["plan_for_level"][level]
+    plan = CTRL["plan_for_level"][level]
+    # "keep": mevcut planı koru. Öncelikli plan kuyruğu orta düzeye indirdiğinde hemen normale
+    # dönülürse kuyruk tekrar büyür ve plan gidip gelir (salınım); normale ancak düşük düzeyde dönülür.
+    return current if plan == "keep" else plan
 
 
 def now_ms() -> int:
@@ -122,7 +125,7 @@ def evaluate(st: TlsState, m: dict, ch, producer) -> None:
     if m["mode"] != "adaptive":
         return
 
-    want = target_program(st.level, m)
+    want = target_program(st.level, m, st.program)
     streak_ok = st.level != "high" or st.high_streak >= CTRL["n_consecutive"]
     interval_ok = m["sim_time"] - st.last_switch_sim >= CTRL["min_control_interval_s"]
     if want == st.program or not (streak_ok and interval_ok):

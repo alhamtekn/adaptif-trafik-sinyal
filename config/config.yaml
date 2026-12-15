@@ -37,7 +37,9 @@ control:
   min_control_interval_s: 90    # iki plan değişikliği arasındaki en kısa süre (simülasyon saniyesi)
   plan_for_level:
     low: normal
-    medium: normal
+    # keep = mevcut planı koru. "normal" yapılırsa öncelikli plan kuyruğu orta düzeye indirdiği anda
+    # normale dönülür, kuyruk yeniden büyür ve plan gidip gelir (testte gözlendi).
+    medium: keep
     # high: kuyruğu büyük olan yöne göre main_priority / side_priority seçilir
 
 scenarios:
