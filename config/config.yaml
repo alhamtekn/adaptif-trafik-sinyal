@@ -25,18 +25,21 @@ programs:
 
 control:
   # Yoğunluk düzeyi avg_queue (pencere içindeki ortalama duran araç sayısı) üzerinden belirlenir.
-  # Geçici test ağına göre ayarlandı (surge öncesi p90 ~9, surge sırasında medyan 9-12).
-  # Gerçek ağda normal senaryoyu koşup kuyruk dağılımına bakarak yeniden belirleyin.
+  # scripts/calibrate_thresholds.py ile belirlendi (pencere 24 sn / kayma 6 sn, test ağı):
+  # normal senaryo p75 = 6.9 -> medium_enter, p95 = 9.2 -> high_enter; çıkışlar ~%70.
+  # Yoğunluk döneminde medyan kuyruk 10.2 (> high_enter). Gerçek ağda script ile yeniden hesaplayın.
   thresholds:
     medium_enter: 7
     medium_exit: 5
-    high_enter: 11
-    high_exit: 8
+    high_enter: 9
+    high_exit: 6
   n_consecutive: 3              # yüksek düzey kaç ardışık pencere sürerse plan değişir
   min_control_interval_s: 90    # iki plan değişikliği arasındaki en kısa süre (simülasyon saniyesi)
   plan_for_level:
     low: normal
-    medium: normal
+    # keep = mevcut planı koru. "normal" yapılırsa öncelikli plan kuyruğu orta düzeye indirdiği anda
+    # normale dönülür, kuyruk yeniden büyür ve plan gidip gelir (testte gözlendi).
+    medium: keep
     # high: kuyruğu büyük olan yöne göre main_priority / side_priority seçilir
 
 scenarios:

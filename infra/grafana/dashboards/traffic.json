@@ -2,7 +2,7 @@
   "uid": "traffic-adaptive",
   "title": "Adaptif Trafik Sinyal Kontrolü",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "time": {
     "from": "now-15m",
@@ -75,11 +75,52 @@
         "y": 0,
         "w": 8,
         "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plan"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "normal": {
+                        "color": "#8e9196",
+                        "index": 0
+                      },
+                      "main_priority": {
+                        "color": "#3274d9",
+                        "index": 1
+                      },
+                      "side_priority": {
+                        "color": "#ff9830",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "type": "stat",
-      "title": "Uçtan uca gecikme (ms)",
+      "title": "Gecikme (ms): uçtan uca ve karar aşaması",
       "targets": [
         {
           "datasource": {
@@ -90,7 +131,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT quantile(0.5)(latency_ms) AS p50, quantile(0.95)(latency_ms) AS p95, max(latency_ms) AS maks, count() AS komut FROM traffic.control_applied WHERE run_id = '${run}'"
+          "rawSql": "SELECT quantile(0.5)(latency_ms) AS `uçtan uca p50`, quantile(0.95)(latency_ms) AS `uçtan uca p95`, max(latency_ms) AS `uçtan uca maks`, quantile(0.5)(decision_ms) AS `veri→karar p50`, count() AS komut FROM traffic.control_applied WHERE run_id = '${run}'"
         }
       ],
       "options": {
@@ -190,7 +231,13 @@
       "options": {
         "showValue": "auto",
         "mergeValues": true,
-        "rowHeight": 0.8
+        "rowHeight": 0.8,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       },
       "id": 6,
       "datasource": {
@@ -202,6 +249,37 @@
         "y": 13,
         "w": 24,
         "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "normal": {
+                  "text": "normal",
+                  "color": "#8e9196",
+                  "index": 0
+                },
+                "main_priority": {
+                  "text": "ana yön öncelikli",
+                  "color": "#3274d9",
+                  "index": 1
+                },
+                "side_priority": {
+                  "text": "yan yol öncelikli",
+                  "color": "#ff9830",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
       }
     },
     {
