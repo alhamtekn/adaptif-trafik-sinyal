@@ -16,7 +16,7 @@ A (Ali): simülasyon ve kontrol. O (Onur): veri hattı ve ölçüm. Biten görev
 - [ ] Repoyu çek, .env dosyanı .env.example'dan yenile
 - [ ] surge senaryosunu koştur, Grafana'da plan değişimini gör
 - [ ] analyze.py'ye kuyruk uzunluğu ekle: belge istiyor, tabloda yok. Veri *_queue.xml ve *_summary.xml içinde
-- [ ] Kurulumda takıldığın her şeyi README'ye yaz
+- [x] Kurulumda takıldığın her şeyi README'ye yaz
 
 Commit, A: `docs: teslim takvimini güncelle, isimleri kaldır`, `sumo: GMK Bulvarı OSM verisini ekle`
 

@@ -107,9 +107,42 @@ docs/              plan, mimari, RAM ayarları
 | Belirti | Çözüm |
 |---|---|
 | `.sh` dosyası "no such file" hatası veriyor | Dosya CRLF satır sonlarıyla kaydedilmiş. `.gitattributes` LF zorunlu kılar; dosyayı yeniden checkout edin. |
-| ClickHouse şeması güncellenmiyor | Init SQL yalnızca boş veri klasöründe çalışır. `docker compose down -v` komutu tüm veriyi silerek şemayı yeniden oluşturur. |
+| ClickHouse şeması güncellenmiyor | Init SQL yalnızca boş veri klasöründe çalışır. `docker compose down -v` komutu tüm veriyi silerek şemayı yeniden oluşturur. **Deney verisi de silinir**; önce `results/` ve ClickHouse verisinin artık gerekmediğinden emin olun. |
 | Spark "falling behind" uyarısı | Başlangıçta normaldir. Sürekli görünüyorsa `.env` dosyasında `TRIGGER` değerini artırın. |
 | Grafana panelleri boş | Önce üstteki "Koşu" seçicisinden bir koşu seçin, sonra zaman aralığını kontrol edin. |
+| `kafka-init` servisi "Exited (0)" | Hata değil. Topic'leri bir kez oluşturup kapanır. |
+
+### Kurulumda karşılaşılan sorunlar
+
+Bu sorunlar projeyi iki farklı bilgisayarda (Windows ve macOS) kurarken gerçekten yaşandı.
+
+**Her iki sistemde**
+
+| Belirti | Neden | Çözüm |
+|---|---|---|
+| `docker compose up` "ports are not available ... 3000" hatası veriyor, diğer servisler başlamıyor | 3000 portunu başka bir program (genelde bir Node.js geliştirme sunucusu) kullanıyor. Compose ilk hatada durduğu için diğer servisler de başlatılmaz. | `.env` içinde `GRAFANA_PORT=3001` yapın; Grafana `http://localhost:3001` adresinde açılır. ClickHouse için aynı şekilde `CLICKHOUSE_HTTP_PORT`. |
+| Grafana'da kuyruk grafiği çok dalgalı, plan kısa aralıklarla değişiyor | Eski bir `.env` dosyasında pencere hâlâ `WINDOW=12 seconds`. Pencere sinyal çevriminden (5 kat hızda 18 gerçek sn) kısa kalınca ölçüm ışığın fazını yansıtır. | `.env` dosyasını `.env.example`'dan yeniden kopyalayın: `WINDOW=24 seconds`, `SLIDE=6 seconds`. Pencere değişince eşikler de yeniden hesaplanmalı (bkz. "Eşiklerin belirlenmesi"). |
+| Aynı `RUN_ID` ile ikinci koşuda uzun süre hiç komut gitmiyor | Karar servisi önceki koşunun planını ve plan değiştirme zamanını hatırlıyor. | Koşudan önce `docker compose restart decision-service`. |
+| `git clone` "repository not found" veriyor | Depo gizli; giriş yapılmadan görünmez. | `gh auth login` ile GitHub'a giriş yapın, sonra klonlayın. `git push` şifre isterse normal şifre değil, GitHub'dan alınan bir personal access token girilir. |
+| Commit'ler GitHub'da kişinin hesabına yazılmıyor | Yerel `git config user.email` GitHub hesabında doğrulanmış adresten farklı. | `git config user.name` ve `git config user.email` değerlerini GitHub hesabındakiyle aynı yapın. |
+
+**Windows**
+
+| Belirti | Neden | Çözüm |
+|---|---|---|
+| Bilgisayarın belleği boştayken bile dolu | WSL 2, sınır verilmezse RAM'in yaklaşık yarısını kullanır ve önbelleği geri vermez. | `docs/RAM.md` adımlarını uygulayın (`%UserProfile%\.wslconfig` içinde `memory=7GB`). |
+| `.wslconfig` yazıldı ama `docker info` hâlâ eski bellek değerini gösteriyor | `docker info` değeri ayarı doğru yansıtmayabiliyor; ayrıca Docker Desktop açıkken yapılan `wsl --shutdown` sonrası Docker eski ayarla yeniden başlayabilir. | Önce Docker Desktop'tan **Quit**, sonra `wsl --shutdown`, sonra Docker'ı açın. Gerçek değeri bir konteynerden ölçün: `docker run --rm alpine head -1 /proc/meminfo` (7 GB sınırda yaklaşık 7100000 kB). |
+| `Start-Process "C:\Program Files\Docker\..."` dosyayı bulamıyor | Docker Desktop kullanıcı klasörüne kurulmuş olabilir. | `Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"` ya da Başlat menüsünden açın. |
+| `git diff`, `git log` boş ekranda kalıyor, komut satırı geri gelmiyor | Git çıktıyı sayfalayıcıda (`less`) açıyor; bazı terminallerde ekrana bir şey yazmıyor. | `q` tuşuna basın. Kalıcı çözüm: `git config --global core.pager ""`. |
+| `git add` sırasında "CRLF will be replaced by LF" uyarısı | Windows satır sonları; `.gitattributes` depoda LF'ye çevirir. | Zararsızdır, bir şey yapmaya gerek yok. |
+
+**macOS**
+
+| Belirti | Neden | Çözüm |
+|---|---|---|
+| Windows için yazılmış komutlar çalışmıyor (`$HOME\Downloads\...`, `copy`) | macOS yolları `/` ile ayrılır, komutlar farklıdır. | `~/Downloads/...` biçiminde yazın; `copy .env.example .env` yerine `cp .env.example .env`. |
+| "not a git repository" hatası | Komut depo klasörünün dışında çalıştırıldı. | Önce klasörü bulun: `find ~ -maxdepth 3 -type d -name "adaptif-trafik-sinyal"`, sonra `cd` ile girin. |
+| Bellek ayarı nerede? | `.wslconfig` yalnız Windows içindir. | Docker Desktop → Settings → Resources → Memory: 6-7 GB. |
 
 ## Kullanılan üçüncü taraf yazılımlar
 
