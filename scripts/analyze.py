@@ -3,11 +3,15 @@
 Kullanım:  python scripts/analyze.py   (gereken: pip install sumolib pandas matplotlib)
 Çıktılar:  results/summary_runs.csv, results/comparison.csv, results/fig_*.png
 
-Trafik metrikleri SUMO'nun kendi tripinfo çıktısından hesaplanır (Spark'tan değil).
+Trafik metrikleri SUMO'nun kendi çıktılarından hesaplanır (Spark'tan değil):
+  - tripinfo: seyahat süresi, bekleme, zaman kaybı, duruş sayısı, hız
+  - summary : her adımda ağda duran araç sayısı (halting)       -> queue_veh_mean, queue_veh_max
+  - queue   : her adımda şerit başına kuyruk uzunluğu, metre     -> queue_len_m_mean, queue_len_m_max
 """
 import glob
 import json
 import os
+import xml.etree.ElementTree as ET
 
 import pandas as pd
 from sumolib.xml import parse
@@ -15,7 +19,33 @@ from sumolib.xml import parse
 RES = os.path.join(os.path.dirname(__file__), "..", "results")
 COLS = ["duration", "waitingTime", "timeLoss", "waitingCount", "routeLength"]
 # Düşük olması iyi olan metrikler (iyileşme % = (fixed - adaptive) / fixed)
-LOWER_BETTER = ["travel_time", "waiting_time", "time_loss", "stops"]
+LOWER_BETTER = ["travel_time", "waiting_time", "time_loss", "stops",
+                "queue_veh_mean", "queue_veh_max", "queue_len_m_mean", "queue_len_m_max"]
+
+
+def queue_metrics(prefix: str) -> dict:
+    """Kuyruk uzunluğu, araç ve metre cinsinden.
+
+    summary.xml: <step time=".." halting=".."/>  ağda hızı 0,1 m/s altındaki araç sayısı.
+    queue.xml  : <data timestep=".."><lanes><lane queueing_length=".."/>  kuyruğu olan her şerit.
+    Kuyruğu olmayan adımlarda queue.xml'de şerit yoktur; o adımlar ortalamaya 0 olarak girer.
+    Dosyalar büyük olabildiği için iterparse ile satır satır okunur.
+    """
+    halting = [float(e.get("halting")) for _, e in ET.iterparse(prefix + "_summary.xml")
+               if e.tag == "step"]
+    totals, lane_max = [], 0.0
+    for _, e in ET.iterparse(prefix + "_queue.xml"):
+        if e.tag == "data":
+            lens = [float(l.get("queueing_length")) for l in e.iter("lane")]
+            totals.append(sum(lens))
+            lane_max = max([lane_max, *lens])
+            e.clear()
+    return {
+        "queue_veh_mean": sum(halting) / len(halting) if halting else float("nan"),
+        "queue_veh_max": max(halting) if halting else float("nan"),
+        "queue_len_m_mean": sum(totals) / len(totals) if totals else float("nan"),
+        "queue_len_m_max": lane_max if totals else float("nan"),
+    }
 
 
 def run_metrics(prefix: str) -> dict:
@@ -32,12 +62,14 @@ def run_metrics(prefix: str) -> dict:
         "time_loss": t.timeLoss.mean(),
         "stops": t.waitingCount.mean(),
         "avg_speed": (t.routeLength / t.duration).mean(),
+        **queue_metrics(prefix),
     }
 
 
 def main() -> None:
     prefixes = [p[: -len("_meta.json")] for p in glob.glob(os.path.join(RES, "*_meta.json"))]
-    prefixes = [p for p in prefixes if os.path.exists(p + "_tripinfo.xml")]
+    prefixes = [p for p in prefixes
+                if all(os.path.exists(p + s) for s in ("_tripinfo.xml", "_summary.xml", "_queue.xml"))]
     if not prefixes:
         print("results/ içinde tamamlanmış koşu yok")
         return
@@ -46,7 +78,8 @@ def main() -> None:
         print("UYARI: araç tamamlamamış koşular var:", list(runs.run_id[runs.trips == 0]))
     runs.to_csv(os.path.join(RES, "summary_runs.csv"), index=False)
 
-    metrics = ["throughput_veh_h", "travel_time", "waiting_time", "time_loss", "stops", "avg_speed"]
+    metrics = ["throughput_veh_h", "travel_time", "waiting_time", "time_loss", "stops", "avg_speed",
+               "queue_veh_mean", "queue_veh_max", "queue_len_m_mean", "queue_len_m_max"]
     agg = runs.groupby(["scenario", "mode"])[metrics].agg(["mean", "std"])
     print(agg.round(2).to_string())
 
@@ -70,7 +103,7 @@ def main() -> None:
         import matplotlib.pyplot as plt
     except ImportError:
         return
-    for m in ["waiting_time", "travel_time", "time_loss", "stops"]:
+    for m in ["waiting_time", "travel_time", "time_loss", "stops", "queue_veh_mean", "queue_len_m_mean"]:
         mean = agg[(m, "mean")].unstack("mode")
         std = agg[(m, "std")].unstack("mode")
         ax = mean.plot.bar(yerr=std, capsize=3, figsize=(7, 4), rot=0)
