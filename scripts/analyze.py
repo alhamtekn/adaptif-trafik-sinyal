@@ -94,10 +94,13 @@ def main() -> None:
             fv, av = f[(m, "mean")], a[(m, "mean")]
             imp = (fv - av) / fv * 100 if m in LOWER_BETTER else (av - fv) / fv * 100
             rows.append({"scenario": scen, "metric": m, "fixed": fv, "adaptive": av, "improvement_pct": imp})
-    comp = pd.DataFrame(rows)
+    comp = pd.DataFrame(rows, columns=["scenario", "metric", "fixed", "adaptive", "improvement_pct"])
     comp.to_csv(os.path.join(RES, "comparison.csv"), index=False)
-    print("\nİyileşme (%; pozitif = adaptif daha iyi)")
-    print(comp.pivot(index="metric", columns="scenario", values="improvement_pct").round(1).to_string())
+    if comp.empty:
+        print("\nKarşılaştırma yok: aynı senaryonun hem fixed hem adaptive koşusu gerekiyor.")
+    else:
+        print("\nİyileşme (%; pozitif = adaptif daha iyi)")
+        print(comp.pivot(index="metric", columns="scenario", values="improvement_pct").round(1).to_string())
 
     try:
         import matplotlib.pyplot as plt
