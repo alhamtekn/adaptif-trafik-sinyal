@@ -77,16 +77,16 @@ Dikkat: build_net_from_osm.sh en sonda planları da üretir ve config hâlâ esk
 
 **A**
 
-- [ ] base.rou.xml'deki yol kimliklerini yeni ağa taşı
-- [ ] surge ve side_surge akışlarını yeni yollara bağla
-- [ ] lane_closure için kapanan şeridi config'te gerçek şeritle değiştir
-- [ ] sumo-gui'de izle: normal senaryo akmalı, surge kuyruk yapmalı ama ağ kilitlenmemeli
+- [x] base.rou.xml'deki yol kimliklerini yeni ağa taşı
+- [x] surge ve side_surge akışlarını yeni yollara bağla
+- [x] lane_closure için kapanan şeridi config'te gerçek şeritle değiştir
+- [x] sumo-gui'de izle: normal senaryo akmalı, surge kuyruk yapmalı ama ağ kilitlenmemeli
 
 **O**
 
-- [ ] scripts/system_metrics.py yaz: control_applied tablosundan gecikmenin p50 ve p95 değeri
-- [ ] Aynı scripte işlenen kayıt/saniye ekle
-- [ ] Veri sürekliliği: kavşak başına ardışık pencereler arasında boşluk var mı, say
+- [x] scripts/system_metrics.py yaz: control_applied tablosundan gecikmenin p50 ve p95 değeri
+- [x] Aynı scripte işlenen kayıt/saniye ekle
+- [x] Veri sürekliliği: kavşak başına ardışık pencereler arasında boşluk var mı, say
 
 Commit, A: `senaryo: temel talebi yeni ağa taşı`, `senaryo: ani talep ve yan yol akışları`, `senaryo: şerit kapanmasını gerçek şeride bağla`
 
@@ -98,6 +98,8 @@ Hazırlık: Yeni kurulum yok
 # Senaryoyu gözle izle
 sumo-gui -c sumo/scenarios/surge.sumocfg
 ```
+
+**SUMO-GUI gözlemi (sabit kontrol):** Normal koşuda akış gözlendi. Surge koşusunda gözlem sınırı 5400 sn olarak seçildi. Ek talep 2400. saniyede bitti. Ağa giriş bekleyen araç sayısı 2400, 2760, 3300 ve 4500. saniyelerde sırasıyla 173, 177, 224 ve 35 oldu. Birikim gecikmeli azaldı. 4500. saniyede batı yaklaşımındaki kuyruk hâlâ görünüyordu. Bu sayaç ağ genelinde giriş bekleyen araçları gösterir.
 
 Gün bitti ölçütü: Dört senaryo da hatasız bitiyor ve system_metrics.py gerçek bir koşu için üç sayı basıyor.
 
