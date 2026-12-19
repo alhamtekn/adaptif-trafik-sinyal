@@ -47,9 +47,9 @@ Dikkat: Harita dosyası bugün depoya girmezse yarınki ağ işi kayar.
 
 **O**
 
-- [ ] Hatayı gör: aynı RUN_ID ikinci kez koşunca karar servisi eski planı ve eski zamanı hatırlıyor
-- [ ] Simülasyon zamanı geriye gidince o koşunun durumunu sıfırla
-- [ ] Bunun için küçük bir test yaz
+- [x] Hatayı gör: aynı RUN_ID ikinci kez koşunca karar servisi eski planı ve eski zamanı hatırlıyor
+- [x] Simülasyon zamanı geriye gidince o koşunun durumunu sıfırla
+- [x] Bunun için küçük bir test yaz
 - [ ] Ali'nin ağında verinin ClickHouse'a üç kavşaktan da geldiğini doğrula
 
 Commit, A: `sumo: OSM'den üç kavşaklı ağı üret`, `config: gerçek kavşak ve ana yol eşlemesi`, `sumo: sinyal programlarını yeni ağa göre üret`
@@ -84,9 +84,9 @@ Dikkat: build_net_from_osm.sh en sonda planları da üretir ve config hâlâ esk
 
 **O**
 
-- [ ] scripts/system_metrics.py yaz: control_applied tablosundan gecikmenin p50 ve p95 değeri
-- [ ] Aynı scripte işlenen kayıt/saniye ekle
-- [ ] Veri sürekliliği: kavşak başına ardışık pencereler arasında boşluk var mı, say
+- [x] scripts/system_metrics.py yaz: control_applied tablosundan gecikmenin p50 ve p95 değeri
+- [x] Aynı scripte işlenen kayıt/saniye ekle
+- [x] Veri sürekliliği: kavşak başına ardışık pencereler arasında boşluk var mı, say
 
 Commit, A: `senaryo: temel talebi yeni ağa taşı`, `senaryo: ani talep ve yan yol akışları`, `senaryo: şerit kapanmasını gerçek şeride bağla`
 
