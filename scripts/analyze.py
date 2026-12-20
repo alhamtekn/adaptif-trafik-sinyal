@@ -17,9 +17,9 @@ import pandas as pd
 from sumolib.xml import parse
 
 RES = os.path.join(os.path.dirname(__file__), "..", "results")
-COLS = ["duration", "waitingTime", "timeLoss", "waitingCount", "routeLength"]
+COLS = ["duration", "waitingTime", "timeLoss", "waitingCount", "routeLength", "arrival"]
 # Düşük olması iyi olan metrikler (iyileşme % = (fixed - adaptive) / fixed)
-LOWER_BETTER = ["travel_time", "waiting_time", "time_loss", "stops",
+LOWER_BETTER = ["travel_time", "waiting_time", "time_loss", "stops", "unfinished",
                 "queue_veh_mean", "queue_veh_max", "queue_len_m_mean", "queue_len_m_max"]
 
 
@@ -53,10 +53,16 @@ def run_metrics(prefix: str) -> dict:
     # parse_fast özniteliklerin dosyadaki sırasına bağlıdır ve sessizce boş döner; parse sıradan bağımsız
     t = pd.DataFrame([[getattr(e, c) for c in COLS] for e in parse(prefix + "_tripinfo.xml", "tripinfo")],
                      columns=COLS).astype(float)
+    # --tripinfo-output.write-unfinished ile koşu bitince hâlâ yolda olan araçlar da yazılır; onların
+    # arrival değeri negatiftir (varmadılar). Bunları ayrı sayarız: throughput yalnız tamamlanan araçları
+    # içerir, ama gecikme/bekleme ortalamalarına dahil kalırlar ki en sıkışan araçlar tablodan kaybolmasın.
+    finished = int((t.arrival >= 0).sum())
+    unfinished = int((t.arrival < 0).sum())
     return {
         "run_id": meta["run_id"], "scenario": meta["scenario"], "mode": meta["mode"], "seed": meta["seed"],
-        "trips": len(t),
-        "throughput_veh_h": len(t) / meta["sim_end"] * 3600,
+        "trips": finished,
+        "unfinished": unfinished,
+        "throughput_veh_h": finished / meta["sim_end"] * 3600,
         "travel_time": t.duration.mean(),
         "waiting_time": t.waitingTime.mean(),
         "time_loss": t.timeLoss.mean(),
@@ -78,8 +84,8 @@ def main() -> None:
         print("UYARI: araç tamamlamamış koşular var:", list(runs.run_id[runs.trips == 0]))
     runs.to_csv(os.path.join(RES, "summary_runs.csv"), index=False)
 
-    metrics = ["throughput_veh_h", "travel_time", "waiting_time", "time_loss", "stops", "avg_speed",
-               "queue_veh_mean", "queue_veh_max", "queue_len_m_mean", "queue_len_m_max"]
+    metrics = ["throughput_veh_h", "unfinished", "travel_time", "waiting_time", "time_loss", "stops",
+               "avg_speed", "queue_veh_mean", "queue_veh_max", "queue_len_m_mean", "queue_len_m_max"]
     agg = runs.groupby(["scenario", "mode"])[metrics].agg(["mean", "std"])
     print(agg.round(2).to_string())
 
@@ -92,7 +98,10 @@ def main() -> None:
             continue
         for m in metrics:
             fv, av = f[(m, "mean")], a[(m, "mean")]
-            imp = (fv - av) / fv * 100 if m in LOWER_BETTER else (av - fv) / fv * 100
+            if fv == 0:
+                imp = float("nan")          # sabit koşuda taban 0 ise yüzde değişim tanımsız
+            else:
+                imp = (fv - av) / fv * 100 if m in LOWER_BETTER else (av - fv) / fv * 100
             rows.append({"scenario": scen, "metric": m, "fixed": fv, "adaptive": av, "improvement_pct": imp})
     comp = pd.DataFrame(rows, columns=["scenario", "metric", "fixed", "adaptive", "improvement_pct"])
     comp.to_csv(os.path.join(RES, "comparison.csv"), index=False)
@@ -106,12 +115,24 @@ def main() -> None:
         import matplotlib.pyplot as plt
     except ImportError:
         return
-    for m in ["waiting_time", "travel_time", "time_loss", "stops", "queue_veh_mean", "queue_len_m_mean"]:
+    # Türkçe eksen adı + birim (grafikte İngilizce sütun adı yerine). Birim parantez içinde.
+    LABELS = {
+        "waiting_time": "Ortalama bekleme süresi (sn)",
+        "travel_time": "Ortalama seyahat süresi (sn)",
+        "time_loss": "Ortalama zaman kaybı (sn)",
+        "stops": "Araç başına duruş sayısı",
+        "queue_veh_mean": "Ortalama kuyruk (araç)",
+        "queue_len_m_mean": "Ortalama kuyruk uzunluğu (m)",
+    }
+    MODE_TR = {"fixed": "sabit", "adaptive": "adaptif"}
+    for m, label in LABELS.items():
         mean = agg[(m, "mean")].unstack("mode")
         std = agg[(m, "std")].unstack("mode")
         ax = mean.plot.bar(yerr=std, capsize=3, figsize=(7, 4), rot=0)
-        ax.set_ylabel(m)
-        ax.set_title(f"{m}: sabit zamanlı vs adaptif (3 tohum ortalaması ± std)")
+        ax.set_ylabel(label)                        # Türkçe ad + birim
+        ax.set_xlabel("Senaryo")
+        ax.set_title(f"{label.split(' (')[0]}: sabit vs adaptif (3 tohum ortalaması ± std)")
+        ax.legend([MODE_TR.get(c, c) for c in mean.columns], title="Kontrol")
         plt.tight_layout()
         plt.savefig(os.path.join(RES, f"fig_{m}.png"), dpi=150)
         plt.close()
