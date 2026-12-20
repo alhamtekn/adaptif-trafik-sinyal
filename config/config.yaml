@@ -7,13 +7,16 @@ sumo:
   step_length: 1.0
   # Ana arter (koridor) boyunca kavşaklara GİREN yollar.
   # Hem plan üretici (ana yön fazı) hem bridge (queue_main / queue_side) bunu kullanır.
-  main_edges: [left0A0, B0A0, A0B0, C0B0, B0C0, right0C0]
+  # GMK Bulvarı: K1 <- 193786250#1 (batıdan), 206145855#4 (K2'den dönüş)
+  #             K2 <- 193786250#7 (K1'den), 228663719#13 (K3'ten dönüş)
+  #             K3 <- 171298028#12 (K2'den), 1032614666#0 (Necip Fazıl Cd., karşı yön)
+  main_edges: ["193786250#1", "206145855#4", "193786250#7", "228663719#13", "171298028#12", "1032614666#0"]
 
 # Kısa ad -> SUMO tlLogic id. OSM ağında id'ler "cluster_..." gibi uzun olur; burada eşleyin.
 tls:
-  K1: A0
-  K2: B0
-  K3: C0
+  K1: GS_cluster_2043023758_2161447954_6518077559_6518077561       # GMK x Kavaklar Cd.
+  K2: "cluster_1823532836_2161447957_2161447964_2161447965_#4more"  # GMK x Adnan Menderes Blv.
+  K3: joinedS_3700597917_6518087951_6518098789                       # Yahyakaptan bağlantı kavşağı
 
 # gen_tls_programs.py'nin ürettiği program adları
 programs:
