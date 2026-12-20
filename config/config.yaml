@@ -58,5 +58,5 @@ scenarios:
   lane_closure:       # normal talep + orta kesitte bir şerit kapanması
     sumocfg: scenarios/normal.sumocfg
     events:
-      - {time: 900,  action: close_lane, lane: B0C0_0}
-      - {time: 2700, action: open_lane,  lane: B0C0_0}
+      - {time: 900,  action: close_lane, lane: "171298028#8_0"}
+      - {time: 2700, action: open_lane,  lane: "171298028#8_0"}

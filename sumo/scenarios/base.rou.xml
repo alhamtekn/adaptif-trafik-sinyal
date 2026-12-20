@@ -1,16 +1,24 @@
 <routes>
     <vType id="car" accel="2.6" decel="4.5" sigma="0.5" length="5" maxSpeed="16.7"/>
     <!-- period="exp(r)": Poisson gelişler, saniyede ortalama r araç. SEED bunu değiştirir. -->
-    <!-- Ana arter (doğu-batı) -->
-    <flow id="main_WE" type="car" from="left0A0"  to="C0right0" begin="0" end="3600" period="exp(0.17)" departLane="best" departSpeed="max"/>
-    <flow id="main_EW" type="car" from="right0C0" to="A0left0"  begin="0" end="3600" period="exp(0.15)" departLane="best" departSpeed="max"/>
-    <!-- Yan yollar (kuzey-güney) -->
-    <flow id="side_A_NS" type="car" from="top0A0"    to="A0bottom0" begin="0" end="3600" period="exp(0.04)" departLane="best"/>
-    <flow id="side_A_SN" type="car" from="bottom0A0" to="A0top0"    begin="0" end="3600" period="exp(0.04)" departLane="best"/>
-    <flow id="side_B_NS" type="car" from="top1B0"    to="B0bottom1" begin="0" end="3600" period="exp(0.05)" departLane="best"/>
-    <flow id="side_B_SN" type="car" from="bottom1B0" to="B0top1"    begin="0" end="3600" period="exp(0.05)" departLane="best"/>
-    <flow id="side_C_NS" type="car" from="top2C0"    to="C0bottom2" begin="0" end="3600" period="exp(0.04)" departLane="best"/>
-    <flow id="side_C_SN" type="car" from="bottom2C0" to="C0top2"    begin="0" end="3600" period="exp(0.04)" departLane="best"/>
-    <!-- Yan yoldan arter'e katılım -->
-    <flow id="join_B_E"  type="car" from="top1B0"    to="C0right0"  begin="0" end="3600" period="exp(0.03)" departLane="best"/>
+    <!-- via: aracın K1-K3'ten gerçekten geçmesi için zorunlu yollar. -->
+
+    <!-- Ana arter: GMK Bulvarı. Batı ucu 193786250#0 / 206145855#12, doğu ucu Necip Fazıl Cd. -->
+    <flow id="main_WE" type="car" from="193786250#0" to="48578078#1"   via="193786250#1 193786250#7 171298028#12"   begin="0" end="3600" period="exp(0.17)" departLane="best" departSpeed="max"/>
+    <flow id="main_EW" type="car" from="1032614665"  to="206145855#12" via="1032614666#0 228663719#13 206145855#4" begin="0" end="3600" period="exp(0.15)" departLane="best" departSpeed="max"/>
+
+    <!-- Yan yollar. OSM kutusu dar olduğu için Kavaklar Cd. (K1) ve Adnan Menderes güney kolunun (K2)
+         ağ sınırında kendi girişi yok; bu akışlar kavşağa yaklaşan yolun başından başlar. -->
+    <!-- K1, Kavaklar Cd.: 206422734 kolu tek yön girer ve karşıya geçer; 206422736 kolu yalnız sağa dönebilir. -->
+    <flow id="side_A_NS" type="car" from="206422734#9"  to="206422736#0"  begin="0" end="3600" period="exp(0.04)" departLane="best"/>
+    <flow id="side_A_SN" type="car" from="-206422736#2" to="206145855#12" begin="0" end="3600" period="exp(0.04)" departLane="best"/>
+    <!-- K2, Adnan Menderes Blv. -->
+    <flow id="side_B_NS" type="car" from="1154015686#0" to="228516589#3"  via="1154015686#1 1154015686#6" begin="0" end="3600" period="exp(0.05)" departLane="best"/>
+    <flow id="side_B_SN" type="car" from="206145868#6"  to="1154015687#9" via="1154015687#4"              begin="0" end="3600" period="exp(0.05)" departLane="best"/>
+    <!-- K3, Yahyakaptan bağlantı kavşağının yan kolları -->
+    <flow id="side_C_NS" type="car" from="694258711#0"  to="694258713#4"  via="694258711#3"               begin="0" end="3600" period="exp(0.04)" departLane="best"/>
+    <flow id="side_C_SN" type="car" from="694258714#0"  to="694258715#2"  via="987679889#0 1032614667#0"  begin="0" end="3600" period="exp(0.04)" departLane="best"/>
+
+    <!-- Yan yoldan arter'e katılım: K2'de Adnan Menderes'ten GMK doğu yönüne -->
+    <flow id="join_B_E"  type="car" from="1154015686#0" to="48578078#1"   via="1154015686#1 171298028#0 171298028#12" begin="0" end="3600" period="exp(0.03)" departLane="best"/>
 </routes>
