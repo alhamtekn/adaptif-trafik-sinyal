@@ -111,16 +111,16 @@ Dikkat: Talebi adaptif kazansın diye ayarlamayın. Önce talebi sabitleyin, son
 
 **A**
 
-- [ ] Projenin kalbi, kendin yaz: yeşil süreleri Webster payına göre hesaplayıp normal planı kur
-- [ ] Yan yeşili 20 sn altına düşürme: altında plan üretici fazı büyük saymaz, üç plan aynı olur ve adaptif hiçbir şey yapmaz
-- [ ] Koşulara --tripinfo-output.write-unfinished ekle
-- [ ] Önce 4 koşuyla eşikleri yeniden hesapla, config'e yaz
+- [x] Webster payıyla normal planı kur: K1 58/20, K2 46/32, K3 64/20; yan yeşiller 20 sn tabanında
+- [x] Yan yeşili 20 sn tabanında tuttum; üç planın ayrıştığını üretilen XML'de gördüm
+- [x] Koşulara --tripinfo-output.write-unfinished ekle
+- [x] Dört kalibrasyonla eşikleri hesaplayıp config'e yaz: medium 6/4, high 11/8 (surge medyan 8.4 uyarısı korundu)
 
 **O**
 
 - [ ] analyze.py: bitmeyen araçları ayrı say, throughput'a katma. Yoksa sıkışan araçlar tablodan kaybolur
 - [ ] Grafiklere Türkçe eksen adı, birim ve hata çubuğu
-- [ ] Akşam 8 koşuluk denemeyi başlat, çıkan tabloyu birlikte okuyun
+- [x] Akşam 8 koşuluk denemeyi tamamla ve çıkan tabloyu birlikte okuyun (4 senaryo × sabit/adaptif, tohum 1; yanıt/bitmemiş sayıları CSV'de)
 
 Commit, A: `sinyal: sabit planı Webster payına göre kur`, `bridge: bitmeyen yolculukları da kaydet`, `config: eşikleri gerçek ağda yeniden belirle`
 
