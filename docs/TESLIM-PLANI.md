@@ -154,7 +154,7 @@ Dikkat: Eşik değişince karar servisini yeniden başlatın: docker compose res
 
 **O**
 
-- [ ] Rapor: yazılım mimarisi ve kendi çizdiğin veri akışı diyagramı
+- [x] Rapor: yazılım mimarisi ve kendi çizdiğin veri akışı diyagramı
 - [ ] Rapor: harita, veri kaynağı ve kütüphaneler
 - [ ] Koşu sırasında Grafana ekran görüntülerini al
 

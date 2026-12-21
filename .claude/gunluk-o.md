@@ -1,6 +1,13 @@
 # Günlük O
 Yalnız O yazar. En yeni gün üstte, gün başına en fazla 6 satır.
 
+## 21 Aralık
+- Bitti: rapor için mimari + veri akışı diyagramı (`docs/rapor/mimari-veri-akisi.svg` + `mimari.md`); PR #6'nın merge çakışmasını çözüp push'ladım.
+- Doğrulama: `docker compose config -q` boş (yalnız belge değişti); #6 artık GitHub'da MERGEABLE/CLEAN; diyagram render'ı gözle temiz, içerik compose/.env/şema ile doğrulandı.
+- Yarım kaldı: rapor görevi 2 (harita/veri/kütüphaneler) ve 3 (Grafana ekran görüntüleri — gece 24 koşu çalışınca).
+- A'dan beklediğim: #6'yı incele ve birleştir (çakışma çözüldü). Not: #11 zaten analyze-kuyruk içinde, #6 merge olunca gelir.
+- Öğrendiğim: merge çakışması koddan değil komşu satır değişikliğinden de çıkabilir; `git merge-tree` ile push'tan önce çakışmayı görebiliyorum.
+
 ## 19 Aralık
 - Bitti: karar servisi reset düzeltmesi + test (PR #8); system_metrics.py gecikme p50/p95, kayıt/sn, veri boşluğu (PR #9).
 - Doğrulama: `docker compose config -q` boş; test container'da 4/4; surge adaptif koşu HATA'sız, 12 komut; system_metrics gerçek koşuda 3 sayı bastı (p50=2604, p95=2805 ms, 0.54 satır/sn).
