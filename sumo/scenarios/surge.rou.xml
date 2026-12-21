@@ -1,4 +1,4 @@
 <routes>
-    <!-- Ana yönde (batı->doğu) 1200-2400 sn arası ani talep artışı -->
-    <flow id="surge_WE" type="car" from="left0A0" to="C0right0" begin="1200" end="2400" period="exp(0.22)" departLane="best" departSpeed="max"/>
+    <!-- Ana yönde (batı->doğu, GMK Bulvarı) 1200-2400 sn arası ani talep artışı -->
+    <flow id="surge_WE" type="car" from="193786250#0" to="48578078#1" via="193786250#1 193786250#7 171298028#12" begin="1200" end="2400" period="exp(0.22)" departLane="best" departSpeed="max"/>
 </routes>

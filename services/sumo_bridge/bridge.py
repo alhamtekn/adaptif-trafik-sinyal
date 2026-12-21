@@ -15,6 +15,7 @@ import time
 
 import traci
 import yaml
+from sumolib.net import readNet
 from confluent_kafka import Consumer, Producer
 
 ENV = os.environ
@@ -42,6 +43,49 @@ def log(msg: str) -> None:
     print(f"[bridge {RUN_ID}] {msg}", flush=True)
 
 
+def queue_approach(net, lane_ids, main_lane_ids, distance_m):
+    """Her şerit için dur çizgisine uzaklığı ve yönü bir kez belirle."""
+    pending = [(net.getLane(lane_id), 0.0, lane_id not in main_lane_ids)
+               for lane_id in lane_ids]
+    closest = {}
+    while pending:
+        lane, offset, is_side = pending.pop()
+        lane_id = lane.getID()
+        candidate = (offset, is_side)
+        if offset >= distance_m or candidate >= closest.get(lane_id, (distance_m, True)):
+            continue
+        closest[lane_id] = candidate
+
+        edge = lane.getEdge()
+        if not lane_id.startswith(":") and edge.getFromNode().getType().startswith("traffic_light"):
+            continue
+        next_offset = offset + lane.getLength()
+        if next_offset < distance_m:
+            pending.extend((upstream, next_offset, is_side)
+                           for upstream in lane.getIncoming(onlyDirect=True))
+
+    return [(lane_id, max(0.0, net.getLane(lane_id).getLength() + offset - distance_m), is_side)
+            for lane_id, (offset, is_side) in closest.items()]
+
+
+def count_queue(approach):
+    main = side = 0
+    for lane_id, start_pos, is_side in approach:
+        if start_pos == 0:
+            stopped = traci.lane.getLastStepHaltingNumber(lane_id)
+        else:
+            stopped = sum(
+                traci.vehicle.getLanePosition(vehicle_id) >= start_pos
+                and traci.vehicle.getSpeed(vehicle_id) < 0.1
+                for vehicle_id in traci.lane.getLastStepVehicleIDs(lane_id)
+            )
+        if is_side:
+            side += stopped
+        else:
+            main += stopped
+    return main, side
+
+
 def main() -> int:
     if MODE not in ("fixed", "adaptive"):
         log(f"CONTROL_MODE fixed veya adaptive olmalı, gelen: {MODE}")
@@ -62,6 +106,7 @@ def main() -> int:
         "sumo", "-c", os.path.join(SUMO_DIR, scen["sumocfg"]),
         "--seed", str(SEED), "--end", str(SIM_END), "--step-length", str(step_len),
         "--tripinfo-output", f"{out}_tripinfo.xml",
+        "--tripinfo-output.write-unfinished",
         "--summary-output", f"{out}_summary.xml",
         "--queue-output", f"{out}_queue.xml",
     ]
@@ -81,11 +126,13 @@ def main() -> int:
     stop = {"flag": False}
     signal.signal(signal.SIGTERM, lambda *_: stop.update(flag=True))
 
-    lanes, main_lanes = {}, {}
+    lanes, approaches = {}, {}
+    net = readNet(os.path.join(SUMO_DIR, cfg["sumo"]["net_file"]), withInternal=True)
     for short, tid in tls_map.items():
         ls = sorted(set(traci.trafficlight.getControlledLanes(tid)))
         lanes[tid] = ls
-        main_lanes[tid] = {l for l in ls if traci.lane.getEdgeID(l) in main_edges}
+        main_lanes = {lane for lane in ls if net.getLane(lane).getEdge().getID() in main_edges}
+        approaches[tid] = queue_approach(net, ls, main_lanes, float(cfg["sumo"]["queue_distance_m"]))
         traci.trafficlight.setProgram(tid, normal_prog)    # iki modda da aynı başlangıç planı
     log(f"kavşaklar: {tls_map}, mod={MODE}, hız x{SPEEDUP}")
 
@@ -111,14 +158,10 @@ def main() -> int:
         # Ölçümler
         ts = now_ms()
         for tid, ls in lanes.items():
-            q_main = q_side = n = 0
+            q_main, q_side = count_queue(approaches[tid])
+            n = 0
             wait = speed = occ = 0.0
             for l in ls:
-                h = traci.lane.getLastStepHaltingNumber(l)
-                if l in main_lanes[tid]:
-                    q_main += h
-                else:
-                    q_side += h
                 n += traci.lane.getLastStepVehicleNumber(l)
                 wait += traci.lane.getWaitingTime(l)
                 speed += traci.lane.getLastStepMeanSpeed(l)

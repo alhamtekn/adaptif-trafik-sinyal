@@ -13,9 +13,11 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 
-import clickhouse_connect
 import yaml
-from confluent_kafka import Consumer, Producer
+
+# clickhouse_connect ve confluent_kafka yalnız main()/connect_ch() içinde import edilir.
+# Böylece bu modül (saf yardımcılar ve TlsState) bu ağır istemciler kurulu olmadan da
+# içe aktarılabilir; test_decision.py sıfırlama mantığını bu sayede koşturabilir.
 
 E = os.environ
 with open(E.get("CONFIG_PATH", "/config/config.yaml"), encoding="utf-8") as f:
@@ -31,6 +33,7 @@ class TlsState:
     high_streak: int = 0
     last_evaluated_end: int = 0        # değerlendirilen son pencerenin bitişi (ms)
     data_time: int = 0                 # bu kavşaktan görülen en yeni ölçüm zamanı (ms)
+    last_sim_time: float = -1e9        # bu kavşaktan görülen en büyük simülasyon zamanı (sn)
     last_switch_sim: float = -1e9
     program: str = PROG["normal"]
     pending: dict = field(default_factory=dict)   # bitiş(ms) -> pencerenin en güncel hali
@@ -62,7 +65,35 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
+# Bir koşu aynı RUN_ID ile yeniden başlatılırsa simülasyon zamanı ~0'a döner. Bellekteki eski
+# last_switch_sim büyük kaldığı için interval kontrolü uzun süre komut göndermeyi engeller
+# (handoff'taki bilinen tuzak). Bu eşik, bir koşunun uzunluğundan (≈1800+ sn) çok küçük,
+# pencere yeniden sıralamasından (en çok birkaç pencere) çok büyük seçilir.
+RUN_RESTART_GAP_S = 600.0
+
+
+def is_rerun(prev_sim: float, sim_time: float) -> bool:
+    """Gelen sim_time, bu kavşaktan görülen en büyük sim_time'dan belirgin ölçüde geriye
+    düştüyse aynı RUN_ID yeniden koşuluyor demektir."""
+    return prev_sim - sim_time > RUN_RESTART_GAP_S
+
+
+def get_state(states: dict, key: tuple, sim_time: float) -> "TlsState":
+    """key için durumu getirir; koşu yeniden başladıysa (sim_time geriye gitti) sıfırlar.
+    Her çağrıda o kavşaktan görülen en büyük sim_time'ı günceller."""
+    st = states.get(key)
+    if st is not None and is_rerun(st.last_sim_time, sim_time):
+        print(f"{key[0]} {key[1]}: koşu yeniden başladı "
+              f"(sim {st.last_sim_time:.0f} -> {sim_time:.0f}), durum sıfırlandı", flush=True)
+        st = None
+    if st is None:
+        st = states[key] = TlsState()
+    st.last_sim_time = max(st.last_sim_time, sim_time)
+    return st
+
+
 def connect_ch():
+    import clickhouse_connect
     for attempt in range(30):
         try:
             return clickhouse_connect.get_client(
@@ -76,6 +107,7 @@ def connect_ch():
 
 
 def main() -> None:
+    from confluent_kafka import Consumer, Producer
     ch = connect_ch()
     producer = Producer({"bootstrap.servers": E["KAFKA_BOOTSTRAP"]})
     consumer = Consumer({"bootstrap.servers": E["KAFKA_BOOTSTRAP"], "group.id": "decision-service",
@@ -100,7 +132,7 @@ def main() -> None:
             print(f"[{m['run_id']}] {n_msgs} gösterge mesajı alındı, durum={levels}", flush=True)
             last_report = time.time()
         key = (m["run_id"], m["tls_id"])
-        st = states.setdefault(key, TlsState())
+        st = get_state(states, key, float(m["sim_time"]))
 
         # Spark 'update' modu, henüz kapanmamış pencereleri de (eksik veriyle) gönderir.
         # Kayan pencerede yeni bir pencerenin başlaması öncekinin bittiği anlamına GELMEZ.
