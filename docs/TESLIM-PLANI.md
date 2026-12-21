@@ -47,9 +47,9 @@ Dikkat: Harita dosyası bugün depoya girmezse yarınki ağ işi kayar.
 
 **O**
 
-- [ ] Hatayı gör: aynı RUN_ID ikinci kez koşunca karar servisi eski planı ve eski zamanı hatırlıyor
-- [ ] Simülasyon zamanı geriye gidince o koşunun durumunu sıfırla
-- [ ] Bunun için küçük bir test yaz
+- [x] Hatayı gör: aynı RUN_ID ikinci kez koşunca karar servisi eski planı ve eski zamanı hatırlıyor
+- [x] Simülasyon zamanı geriye gidince o koşunun durumunu sıfırla
+- [x] Bunun için küçük bir test yaz
 - [ ] Ali'nin ağında verinin ClickHouse'a üç kavşaktan da geldiğini doğrula
 
 Commit, A: `sumo: OSM'den üç kavşaklı ağı üret`, `config: gerçek kavşak ve ana yol eşlemesi`, `sumo: sinyal programlarını yeni ağa göre üret`
