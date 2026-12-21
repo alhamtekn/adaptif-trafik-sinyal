@@ -77,10 +77,10 @@ Dikkat: build_net_from_osm.sh en sonda planları da üretir ve config hâlâ esk
 
 **A**
 
-- [ ] base.rou.xml'deki yol kimliklerini yeni ağa taşı
-- [ ] surge ve side_surge akışlarını yeni yollara bağla
-- [ ] lane_closure için kapanan şeridi config'te gerçek şeritle değiştir
-- [ ] sumo-gui'de izle: normal senaryo akmalı, surge kuyruk yapmalı ama ağ kilitlenmemeli
+- [x] base.rou.xml'deki yol kimliklerini yeni ağa taşı
+- [x] surge ve side_surge akışlarını yeni yollara bağla
+- [x] lane_closure için kapanan şeridi config'te gerçek şeritle değiştir
+- [x] sumo-gui'de izle: normal senaryo akmalı, surge kuyruk yapmalı ama ağ kilitlenmemeli
 
 **O**
 
@@ -99,6 +99,8 @@ Hazırlık: Yeni kurulum yok
 sumo-gui -c sumo/scenarios/surge.sumocfg
 ```
 
+**SUMO-GUI gözlemi (sabit kontrol):** Normal koşuda akış gözlendi. Surge koşusunda gözlem sınırı 5400 sn olarak seçildi. Ek talep 2400. saniyede bitti. Ağa giriş bekleyen araç sayısı 2400, 2760, 3300 ve 4500. saniyelerde sırasıyla 173, 177, 224 ve 35 oldu. Birikim gecikmeli azaldı. 4500. saniyede batı yaklaşımındaki kuyruk hâlâ görünüyordu. Bu sayaç ağ genelinde giriş bekleyen araçları gösterir.
+
 Gün bitti ölçütü: Dört senaryo da hatasız bitiyor ve system_metrics.py gerçek bir koşu için üç sayı basıyor.
 
 Dikkat: Talebi adaptif kazansın diye ayarlamayın. Önce talebi sabitleyin, sonucu sonra görün.
@@ -109,16 +111,16 @@ Dikkat: Talebi adaptif kazansın diye ayarlamayın. Önce talebi sabitleyin, son
 
 **A**
 
-- [ ] Projenin kalbi, kendin yaz: yeşil süreleri Webster payına göre hesaplayıp normal planı kur
-- [ ] Yan yeşili 20 sn altına düşürme: altında plan üretici fazı büyük saymaz, üç plan aynı olur ve adaptif hiçbir şey yapmaz
-- [ ] Koşulara --tripinfo-output.write-unfinished ekle
-- [ ] Önce 4 koşuyla eşikleri yeniden hesapla, config'e yaz
+- [x] Webster payıyla normal planı kur: K1 58/20, K2 46/32, K3 64/20; yan yeşiller 20 sn tabanında
+- [x] Yan yeşili 20 sn tabanında tuttum; üç planın ayrıştığını üretilen XML'de gördüm
+- [x] Koşulara --tripinfo-output.write-unfinished ekle
+- [x] Dört kalibrasyonla eşikleri hesaplayıp config'e yaz: medium 6/4, high 11/8 (surge medyan 8.4 uyarısı korundu)
 
 **O**
 
 - [ ] analyze.py: bitmeyen araçları ayrı say, throughput'a katma. Yoksa sıkışan araçlar tablodan kaybolur
 - [ ] Grafiklere Türkçe eksen adı, birim ve hata çubuğu
-- [ ] Akşam 8 koşuluk denemeyi başlat, çıkan tabloyu birlikte okuyun
+- [x] Akşam 8 koşuluk denemeyi tamamla ve çıkan tabloyu birlikte okuyun (4 senaryo × sabit/adaptif, tohum 1; yanıt/bitmemiş sayıları CSV'de)
 
 Commit, A: `sinyal: sabit planı Webster payına göre kur`, `bridge: bitmeyen yolculukları da kaydet`, `config: eşikleri gerçek ağda yeniden belirle`
 

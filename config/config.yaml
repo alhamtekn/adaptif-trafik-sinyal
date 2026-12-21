@@ -5,6 +5,7 @@ sumo:
   net_file: net/corridor.net.xml        # /sumo klasörüne göre
   programs_file: net/tls_programs.add.xml
   step_length: 1.0
+  queue_distance_m: 150  # önceki sinyalli kavşakta kesilir
   # Ana arter (koridor) boyunca kavşaklara GİREN yollar.
   # Hem plan üretici (ana yön fazı) hem bridge (queue_main / queue_side) bunu kullanır.
   # GMK Bulvarı: K1 <- 193786250#1 (batıdan), 206145855#4 (K2'den dönüş)
@@ -25,17 +26,23 @@ programs:
   side_priority: side_priority
   shift_s: 15          # öncelikli planda ana fazdan diğerine aktarılan yeşil süresi (çevrim sabit kalır)
   min_green_s: 10
+  # Ölçülen kritik akım oranları, kavşak başına main ve side (talep / doygun akım).
+  # Normal, tohum 1: gözlenen geliş / 1900 araç/saat/şerit (varsayım).
+  webster_flow_ratios:
+    K1: {main: 0.23578947, side: 0.08157895}  # 448 / 155 araç/saat
+    K2: {main: 0.17578947, side: 0.12263158}  # 334 / 233 araç/saat
+    K3: {main: 0.24052632, side: 0.05526316}  # 457 / 105 araç/saat
 
 control:
   # Yoğunluk düzeyi avg_queue (pencere içindeki ortalama duran araç sayısı) üzerinden belirlenir.
-  # scripts/calibrate_thresholds.py ile belirlendi (pencere 24 sn / kayma 6 sn, test ağı):
-  # normal senaryo p75 = 6.9 -> medium_enter, p95 = 9.2 -> high_enter; çıkışlar ~%70.
-  # Yoğunluk döneminde medyan kuyruk 10.2 (> high_enter). Gerçek ağda script ile yeniden hesaplayın.
+  # scripts/calibrate_thresholds.py ile dört sabit koşudan belirlendi
+  # (normal p75=5.8, p95=10.8; çıkışlar giriş değerinin ~%70'i).
+  # Uyarı: surge 1200-2400 sn toplu medyanı 8.4, high_enter=11 altında.
   thresholds:
-    medium_enter: 7
-    medium_exit: 5
-    high_enter: 9
-    high_exit: 6
+    medium_enter: 6
+    medium_exit: 4
+    high_enter: 11
+    high_exit: 8
   n_consecutive: 3              # yüksek düzey kaç ardışık pencere sürerse plan değişir
   min_control_interval_s: 90    # iki plan değişikliği arasındaki en kısa süre (simülasyon saniyesi)
   plan_for_level:
@@ -58,5 +65,5 @@ scenarios:
   lane_closure:       # normal talep + orta kesitte bir şerit kapanması
     sumocfg: scenarios/normal.sumocfg
     events:
-      - {time: 900,  action: close_lane, lane: B0C0_0}
-      - {time: 2700, action: open_lane,  lane: B0C0_0}
+      - {time: 900,  action: close_lane, lane: "171298028#8_0"}
+      - {time: 2700, action: open_lane,  lane: "171298028#8_0"}
