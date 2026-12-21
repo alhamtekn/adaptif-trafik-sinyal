@@ -1,6 +1,6 @@
 """Ağdaki her sinyal için üç program üretir: normal, main_priority, side_priority.
 
-- normal: netconvert/netgenerate'in ürettiği varsayılan program (süreler aynen korunur)
+- normal: kritik akım oranları verilirse Webster payıyla, aksi halde ağdaki sürelerle
 - main_priority: ana arter yönüne yeşil veren fazı shift_s kadar uzatır, diğer büyük yeşil fazı o kadar kısaltır
 - side_priority: tersi
 
@@ -9,6 +9,7 @@ Ana yön fazı, config.yaml'daki sumo.main_edges listesinden otomatik bulunur.
 
 Çalıştırma (konteyner içinde): python /scripts/gen_tls_programs.py
 """
+import math
 import os
 import sys
 from xml.sax.saxutils import quoteattr
@@ -18,6 +19,19 @@ import yaml
 
 CONFIG = os.environ.get("CONFIG_PATH", "/config/config.yaml")
 SUMO_DIR = os.environ.get("SUMO_DIR", "/sumo")
+
+
+def webster_split(total_green, main_ratio, side_ratio, minimum):
+    if not all(math.isfinite(ratio) and ratio >= 0 for ratio in (main_ratio, side_ratio)):
+        raise ValueError("Kritik akım oranları sonlu ve negatif olmayan sayılar olmalı")
+    ratio_sum = main_ratio + side_ratio
+    if ratio_sum == 0:
+        return None
+    if total_green < 2 * minimum:
+        raise ValueError("İki faz için yeterli yeşil süre yok")
+    side_green = round(total_green * side_ratio / ratio_sum)
+    side_green = max(minimum, min(side_green, total_green - minimum))
+    return total_green - side_green, side_green
 
 
 def main() -> int:
@@ -30,7 +44,12 @@ def main() -> int:
     shift, min_green = int(names["shift_s"]), int(names["min_green_s"])
 
     net = sumolib.net.readNet(net_path, withPrograms=True)
-    wanted = set(cfg["tls"].values())
+    short_by_tls = {tls_id: short for short, tls_id in cfg["tls"].items()}
+    wanted = set(short_by_tls)
+    flow_ratios = names.get("webster_flow_ratios", {})
+    unknown = set(flow_ratios) - set(cfg["tls"])
+    if unknown:
+        raise ValueError(f"Webster için bilinmeyen kavşaklar: {sorted(unknown)}")
     found = {t.getID(): t for t in net.getTrafficLights()}
     missing = wanted - set(found)
     if missing:
@@ -57,6 +76,17 @@ def main() -> int:
         else:
             main_i = max(majors, key=lambda i: main_score(phases[i][1]))
             side_i = max((i for i in majors if i != main_i), key=lambda i: phases[i][0])
+
+        ratios = flow_ratios.get(short_by_tls[tls_id])
+        if ratios is not None:
+            if main_i is None:
+                raise ValueError(f"{tls_id}: Webster için iki ana yeşil faz gerekli")
+            total_green = phases[main_i][0] + phases[side_i][0]
+            split = webster_split(total_green, ratios["main"], ratios["side"], 2 * min_green)
+            if split is not None:
+                main_green, side_green = split
+                phases[main_i] = (main_green, phases[main_i][1])
+                phases[side_i] = (side_green, phases[side_i][1])
 
         def variant(boost_i, cut_i):
             ph = list(phases)
