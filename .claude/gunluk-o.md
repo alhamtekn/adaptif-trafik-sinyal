@@ -1,6 +1,13 @@
 # Günlük O
 Yalnız O yazar. En yeni gün üstte, gün başına en fazla 6 satır.
 
+## 22 Aralık
+- Bitti: 24 koşu comparison.csv'sini bağımsız doğruladım (44/44 uyuştu); sistem metriklerini senaryo tablosuna döküp rapora ekledim; adaptifin kaybetme nedenini araştırdım.
+- Doğrulama: `docker compose config -q` boş; kendi hesabım comparison.csv ile 1e-6 toleransta aynı; 24 koşu tam.
+- Tanı: adaptif kararsız (tohumlar arası çok oynak). Sebep — yön seçiminde histerezis yok (`decision.py:target_program`) + `medium=keep` dengeli plana dönüşü kilitliyor. Bug değil, politika zayıflığı. Parametreler donuk, değiştirmedim.
+- A'dan beklediğim: tanıyı rapora "Tartışma/Kısıtlar" olarak koyalım mı; istersek decisions tablosundan geçiş sayısıyla kanıtlarım.
+- Öğrendiğim: başkasının koşturduğu çıktıyı ham veriden yeniden hesaplayıp doğrulayabiliyorum; yüksek varyans tek başına istikrarsız kontrolün işareti.
+
 ## 21 Aralık
 - Bitti: rapor için mimari + veri akışı diyagramı (`docs/rapor/mimari-veri-akisi.svg` + `mimari.md`); PR #6'nın merge çakışmasını çözüp push'ladım.
 - Doğrulama: `docker compose config -q` boş (yalnız belge değişti); #6 artık GitHub'da MERGEABLE/CLEAN; diyagram render'ı gözle temiz, içerik compose/.env/şema ile doğrulandı.

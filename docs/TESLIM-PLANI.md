@@ -185,9 +185,9 @@ Dikkat: Koşulardan biri düşerse script durur. Yatmadan önce ilk iki koşunun
 
 **O**
 
-- [ ] analyze.py'yi koştur, karşılaştırma tablosu ve grafikleri üret
-- [ ] system_metrics.py sonuçlarını tabloya dök: gecikme, kayıt/saniye, süreklilik
-- [ ] Rapor: sistem metrikleri
+- [x] analyze.py'yi koştur, karşılaştırma tablosu ve grafikleri üret
+- [x] system_metrics.py sonuçlarını tabloya dök: gecikme, kayıt/saniye, süreklilik
+- [x] Rapor: sistem metrikleri
 
 Commit, A: `rapor: eşik mantığı`, `rapor: deney tasarımı`, `rapor: trafik sonuçları ve yüzde değişim`
 
