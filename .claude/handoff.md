@@ -1,6 +1,6 @@
 # Ortak devir dosyası (en fazla 500 kelime, üzerine yaz)
 
-Güncelleme: 20 Aralık 2026.
+Güncelleme: 21 Aralık 2026.
 
 **Hedef:** GMK Bulvarı'ndaki üç sinyalli kavşakta sabit ve adaptif kontrolü karşılaştır. Bitiş ölçütü: 24 koşu, ölçülmüş rapor, depo hocaya açık.
 
@@ -18,4 +18,6 @@ Güncelleme: 20 Aralık 2026.
 ## Sonraki işler ve doğrulama
 - 24 koşuluk ana deney planına geç; tek tohumlu bugünkü tabloyu ön sonuç olarak kullan. Rapor sayıları yalnız XML ölçümünden al.
 - Onur'un `analyze.py` bitmemiş araç ayrımı ve grafikleri Türkçe birim/hata çubukları görevleri hâlâ açık; onun dosyalarına dokunma.
+- 21 Aralık (O): PR #6 merge çakışması çözüldü, push'landı; artık GitHub'da MERGEABLE. Çakışma yalnız `docs/TESLIM-PLANI.md`'deydi, kodda değil. İncelemeyi/birleştirmeyi A yapmalı. Not: #11 zaten `analyze-kuyruk` dalının içinde, #6 merge olunca main'e gelir — #11 ayrıca merge gerekmeyebilir.
+- 21 Aralık (O): rapor mimari + veri akışı diyagramı `docs/rapor/mimari-veri-akisi.svg` (+ anlatım notu `mimari.md`); dal `rapor/mimari-veri-akisi` (push + PR onay bekliyor).
 - Doğrulama: `docker compose config -q` (boş çıktı), sonra `docker compose up -d --build kafka clickhouse spark decision-service grafana`. Bugünkü 8 koşu Docker'dan çalıştı; yerel Python komutu Windows'ta kurulu değildi.
