@@ -27,4 +27,15 @@ Adaptif koşular 5× hızda, bir bölümü ikişerli ortak altyapıda çalışt�
 
 12 ana adaptif koşuda 137 uygulanmış komut bulundu. Koşu bazında uçtan uca p50 2.617–3.020 ms, p95 2.821–3.282 ms ve işleme hızı 0,52 metrik satırı/simülasyon saniyesiydi. Üç kavşak × 12 koşunun 36 zaman dizisinde betiğin ölçütüne göre pencere boşluğu yoktu. [Koşu bazında sistem ölçümleri](sistem-metrikleri-ana-deney.txt)
 
+Senaryo bazında (üç tohum, aralık olarak):
+
+| Senaryo | Komut (3 tohum top.) | Uçtan uca p50 (ms) | Uçtan uca p95 (ms) | Karar p50 (ms) | Karar p95 (ms) | Kayıt/sn | Boşluk |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Normal | 30 | 2.617–3.020 | 2.821–3.282 | 2.430–2.817 | 2.637–2.837 | 0,52 | 0 |
+| Ana yol yoğunluğu | 42 | 2.730–2.829 | 2.837–3.030 | 2.574–2.658 | 2.713–2.865 | 0,52 | 0 |
+| Yan yol yoğunluğu | 41 | 2.623–2.825 | 2.825–3.023 | 2.454–2.690 | 2.648–2.855 | 0,52 | 0 |
+| Şerit kapanması | 24 | 2.822–3.020 | 2.994–3.024 | 2.628–2.826 | 2.798–2.892 | 0,52 | 0 |
+
+Sayılar `scripts/system_metrics.py` çıktısından senaryo başına toplanmıştır; kaynak `sistem-metrikleri-ana-deney.txt`. Karar gecikmesi uçtan uca gecikmenin büyük kısmını oluşturur; aradaki küçük fark ölçüm ve komut uygulama payıdır. Sistem metrikleri yalnız adaptif koşularda anlamlıdır, çünkü sabit koşuda komut üretilmez.
+
 [Bekleme grafiği](fig_waiting_time.png) · [Seyahat](fig_travel_time.png) · [Zaman kaybı](fig_time_loss.png) · [Duruş](fig_stops.png) · [Araç cinsinden kuyruk](fig_queue_veh_mean.png) · [Metre cinsinden kuyruk](fig_queue_len_m_mean.png)
