@@ -1,0 +1,71 @@
+"""Gerçek SUMO ağıyla güvenli çevrim başlangıcını doğrular."""
+import unittest
+
+import traci
+import yaml
+
+from bridge import apply_at_cycle_start
+
+
+class CycleSwitchTest(unittest.TestCase):
+    def test_all_plan_pairs_keep_yellows_and_cycle_length(self):
+        with open("/config/config.yaml", encoding="utf-8") as config:
+            cfg = yaml.safe_load(config)
+        ids = list(cfg["tls"].values())
+        schedule = ["main_priority", "side_priority", "normal",
+                    "side_priority", "main_priority", "normal"]
+        step = cfg["sumo"]["step_length"]
+        traci.start(["sumo", "-c", "/sumo/scenarios/surge.sumocfg", "--no-step-log", "true"])
+        self.addCleanup(traci.close)
+        lights = traci.trafficlight
+
+        plans, seen, transitions, started = {}, {}, {}, {}
+        for tid in ids:
+            lights.setProgram(tid, "normal")
+            plans[tid] = {logic.programID: logic.phases
+                          for logic in lights.getAllProgramLogics(tid)}
+            seen[tid] = []
+
+        for _ in range(800):
+            traci.simulationStep()
+            now = traci.simulation.getTime()
+            for tid in ids:
+                phase = lights.getPhase(tid)
+                elapsed = lights.getSpentDuration(tid)
+                if phase != 0 or elapsed != step:
+                    self.assertFalse(apply_at_cycle_start(lights, tid, "side_priority", step))
+                    if tid in started and transitions[tid][-1][0] != phase:
+                        transitions[tid].append((phase, now))
+                    continue
+                if tid in started:
+                    start, previous = started.pop(tid)
+                    expected = plans[tid][previous]
+                    changes = transitions[tid] + [(len(expected), now)]
+                    self.assertEqual(now - start, 90)
+                    self.assertEqual([phase_id for phase_id, _ in changes],
+                                     list(range(len(expected) + 1)))
+                    self.assertEqual([b - a for (_, a), (_, b) in zip(changes, changes[1:])],
+                                     [phase.duration for phase in expected])
+
+                if len(seen[tid]) == len(schedule):
+                    continue
+                previous = lights.getProgram(tid)
+                target = schedule[len(seen[tid])]
+                state = lights.getRedYellowGreenState(tid)
+                self.assertTrue(apply_at_cycle_start(lights, tid, target, step))
+                self.assertEqual(lights.getRedYellowGreenState(tid), state)
+                self.assertEqual(lights.getPhase(tid), 0)
+                self.assertEqual(lights.getNextSwitch(tid) - now,
+                                 plans[tid][target][0].duration - step)
+                seen[tid].append((previous, target))
+                started[tid] = (now, target)
+                transitions[tid] = [(0, now)]
+
+        self.assertFalse(started)
+        for tid in ids:
+            self.assertEqual(len(set(seen[tid])), 6, tid)
+        print("18/18 program çifti: tüm faz süreleri, sarılar ve 90 saniyelik çevrim doğrulandı.")
+
+
+if __name__ == "__main__":
+    unittest.main()
