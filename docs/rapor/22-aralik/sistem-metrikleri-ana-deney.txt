@@ -1,0 +1,130 @@
+=== lane_closure_adaptive_seed1 ===
+  Uçtan uca gecikme (ms):  p50=3020  p95=3024  (komut sayısı=12)
+  Karar gecikmesi (ms):    p50=2823  p95=2852
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 719 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== lane_closure_adaptive_seed2 ===
+  Uçtan uca gecikme (ms):  p50=2822  p95=2994  (komut sayısı=4)
+  Karar gecikmesi (ms):    p50=2628  p95=2798
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 719 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== lane_closure_adaptive_seed3 ===
+  Uçtan uca gecikme (ms):  p50=3018  p95=3024  (komut sayısı=8)
+  Karar gecikmesi (ms):    p50=2826  p95=2892
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 719 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== normal_adaptive_seed1 ===
+  Uçtan uca gecikme (ms):  p50=3020  p95=3282  (komut sayısı=8)
+  Karar gecikmesi (ms):    p50=2817  p95=2834
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 718 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== normal_adaptive_seed2 ===
+  Uçtan uca gecikme (ms):  p50=2617  p95=2821  (komut sayısı=12)
+  Karar gecikmesi (ms):    p50=2430  p95=2637
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 719 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== normal_adaptive_seed3 ===
+  Uçtan uca gecikme (ms):  p50=2818  p95=2934  (komut sayısı=10)
+  Karar gecikmesi (ms):    p50=2654  p95=2837
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 721 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== side_surge_adaptive_seed1 ===
+  Uçtan uca gecikme (ms):  p50=2623  p95=2826  (komut sayısı=6)
+  Karar gecikmesi (ms):    p50=2479  p95=2649
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 719 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== side_surge_adaptive_seed2 ===
+  Uçtan uca gecikme (ms):  p50=2825  p95=3023  (komut sayısı=19)
+  Karar gecikmesi (ms):    p50=2690  p95=2855
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 717 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== side_surge_adaptive_seed3 ===
+  Uçtan uca gecikme (ms):  p50=2624  p95=2825  (komut sayısı=16)
+  Karar gecikmesi (ms):    p50=2454  p95=2648
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 715 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== surge_adaptive_seed1 ===
+  Uçtan uca gecikme (ms):  p50=2829  p95=3030  (komut sayısı=21)
+  Karar gecikmesi (ms):    p50=2658  p95=2865
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 721 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== surge_adaptive_seed2 ===
+  Uçtan uca gecikme (ms):  p50=2829  p95=2837  (komut sayısı=9)
+  Karar gecikmesi (ms):    p50=2645  p95=2713
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 721 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+
+
+=== surge_adaptive_seed3 ===
+  Uçtan uca gecikme (ms):  p50=2730  p95=2919  (komut sayısı=12)
+  Karar gecikmesi (ms):    p50=2574  p95=2804
+  İşlenen kayıt/sn:        0.52 metrik satırı/sn (372 satır / 719 sn)
+    (ham n_records toplamı=43200, pencere ort.=116.1)
+  Veri sürekliliği (kavşak başına):
+    K1: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K2: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
+    K3: 124 pencere, kayma≈6000 ms, boşluk=0, en büyük aralık=6000 ms
