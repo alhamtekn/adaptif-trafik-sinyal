@@ -21,15 +21,15 @@ Adaptif kontrolün bekleme ortalaması dört senaryoda da arttı. En büyük far
 
 ## Sistem ölçümü
 
-Adaptif koşular 5× hızda, bir bölümü ikişerli ortak altyapıda çalıştırıldı. Gecikme (p50/p95), işlenen metrik satırı/saniye ve pencere boşlukları koşu bazında değerlendirilir. Satır/saniye ve pencere kayması betikte simülasyon zamanına göre hesaplanır. Farklı eşzamanlı yükler tek bir sistem performansı değeri olarak yorumlanmaz.
+Adaptif koşular 5× hızda, bir bölümü ikişerli ortak altyapıda çalıştırıldı. Gecikme (p50/p95), işlenen metrik satırı/saniye ve pencere boşlukları koşu bazında değerlendirilir. Kayıt hızı, ClickHouse tablosundaki ilk ve son metrik yazımı arasındaki gerçek süreye göre hesaplanır. Pencere kayması, ölçümün üretim zaman damgasından hesaplanan pencere başlangıçları arasındaki farktır. Farklı eşzamanlı yükler tek bir sistem performansı değeri olarak yorumlanmaz.
 
 [Tüm metrikler](comparison.csv) · [Koşu tablosu](summary_runs.csv)
 
-12 ana adaptif koşuda 137 uygulanmış komut bulundu. Koşu bazında uçtan uca p50 2.617–3.020 ms, p95 2.821–3.282 ms ve işleme hızı 0,52 metrik satırı/simülasyon saniyesiydi. Üç kavşak × 12 koşunun 36 zaman dizisinde betiğin ölçütüne göre pencere boşluğu yoktu. [Koşu bazında sistem ölçümleri](sistem-metrikleri-ana-deney.txt)
+12 ana adaptif koşuda 137 uygulanmış komut bulundu. Koşu bazında uçtan uca p50 2.617–3.020 ms, p95 2.821–3.282 ms ve işleme hızı 0,52 metrik satırı/gerçek saniyeydi. Üç kavşak × 12 koşunun 36 zaman dizisinde betiğin ölçütüne göre pencere boşluğu yoktu. [Koşu bazında sistem ölçümleri](sistem-metrikleri-ana-deney.txt)
 
 Senaryo bazında (üç tohum, aralık olarak):
 
-| Senaryo | Komut (3 tohum top.) | Uçtan uca p50 (ms) | Uçtan uca p95 (ms) | Karar p50 (ms) | Karar p95 (ms) | Kayıt/sn | Boşluk |
+| Senaryo | Komut (3 tohum top.) | Uçtan uca p50 (ms) | Uçtan uca p95 (ms) | Karar p50 (ms) | Karar p95 (ms) | Metrik satırı/gerçek sn | Boşluk |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Normal | 30 | 2.617–3.020 | 2.821–3.282 | 2.430–2.817 | 2.637–2.837 | 0,52 | 0 |
 | Ana yol yoğunluğu | 42 | 2.730–2.829 | 2.837–3.030 | 2.574–2.658 | 2.713–2.865 | 0,52 | 0 |
