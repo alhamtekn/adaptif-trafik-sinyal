@@ -26,6 +26,18 @@ programs:
   side_priority: side_priority
   shift_s: 15          # öncelikli planda ana fazdan diğerine aktarılan yeşil süresi (çevrim sabit kalır)
   min_green_s: 10
+  # Araç uyarmalı planlar: yeşil en az min sürer, araç geldikçe max'a kadar uzar, araç kesilince biter.
+  # Sıralama [min, max] sn. Sarılar normal plandakiyle aynı. Hangi kümenin kullanılacağını
+  # karar servisi seçer (control.plan_for_level). K3 yan yeşili 15 sn altına inmez: 10 sn'de kavşak tıkanıyor.
+  actuated:
+    act_short:      # seyrek trafik: kısa çevrim
+      K1: {main: [15, 40], side: [8, 20]}
+      K2: {main: [15, 40], side: [8, 25]}
+      K3: {main: [20, 44], side: [15, 20]}
+    act_wide:       # yoğun trafik: yeşil daha çok uzayabilir
+      K1: {main: [15, 60], side: [8, 30]}
+      K2: {main: [15, 60], side: [8, 35]}
+      K3: {main: [20, 64], side: [15, 30]}
   # Ölçülen kritik akım oranları, kavşak başına main ve side (talep / doygun akım).
   # Normal, tohum 1: gözlenen geliş / 1900 araç/saat/şerit (varsayım).
   webster_flow_ratios:
@@ -49,11 +61,11 @@ control:
     min_queue_gap: 2        # karşı yönün ortalama araç farkı
     consecutive_windows: 2  # art arda tamamlanmış pencere
   plan_for_level:
-    low: normal
-    # keep = mevcut planı koru. "normal" yapılırsa öncelikli plan kuyruğu orta düzeye indirdiği anda
-    # normale dönülür, kuyruk yeniden büyür ve plan gidip gelir (testte gözlendi).
-    medium: keep
-    # high: kuyruğu büyük olan yöne göre main_priority / side_priority seçilir
+    low: act_short
+    medium: act_wide
+    high: act_wide
+    # Eski eşik/yön politikası için: low: normal, medium: keep ve "high" satırını sil.
+    # O durumda high'da kuyruğu büyük yöne göre main_priority / side_priority seçilir.
 
 scenarios:
   normal:

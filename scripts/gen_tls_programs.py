@@ -1,10 +1,11 @@
-"""Ağdaki her sinyal için üç program üretir: normal, main_priority, side_priority.
+"""Ağdaki her sinyal için sabit süreli üç program ve config'deki araç uyarmalı programları üretir.
 
 - normal: kritik akım oranları verilirse Webster payıyla, aksi halde ağdaki sürelerle
 - main_priority: ana arter yönüne yeşil veren fazı shift_s kadar uzatır, diğer büyük yeşil fazı o kadar kısaltır
 - side_priority: tersi
+- actuated altındaki planlar: aynı fazlar, araca göre uzayan yeşil (SUMO "actuated"), [min, max] sınırlı
 
-Çevrim süresi her üç programda aynı kalır; bu, kavşaklar arası koordinasyonu korur.
+Çevrim süresi ilk üç programda aynı kalır; bu, kavşaklar arası koordinasyonu korur.
 Ana yön fazı, config.yaml'daki sumo.main_edges listesinden otomatik bulunur.
 
 Çalıştırma (konteyner içinde): python /scripts/gen_tls_programs.py
@@ -106,6 +107,20 @@ def main() -> int:
             lines.append(f'    <tlLogic id={quoteattr(tls_id)} type="static" programID="{pid}" offset="0">')
             for d, s in ph:
                 lines.append(f'        <phase duration="{d}" state="{s}"/>')
+            lines.append("    </tlLogic>")
+        for pid, limits in names.get("actuated", {}).items():
+            if main_i is None:
+                raise ValueError(f"{tls_id}: araç uyarmalı plan için iki ana yeşil faz gerekli")
+            green = {main_i: limits[short_by_tls[tls_id]]["main"], side_i: limits[short_by_tls[tls_id]]["side"]}
+            lines.append(f'    <tlLogic id={quoteattr(tls_id)} type="actuated" programID="{pid}" offset="0">')
+            for i, (d, s) in enumerate(phases):
+                if i in green:
+                    low, high = green[i]
+                    if not 0 < low <= high:
+                        raise ValueError(f"{tls_id} {pid}: yeşil sınırları geçersiz: {low}, {high}")
+                    lines.append(f'        <phase duration="{low}" minDur="{low}" maxDur="{high}" state="{s}"/>')
+                else:
+                    lines.append(f'        <phase duration="{d}" state="{s}"/>')
             lines.append("    </tlLogic>")
         cyc = sum(d for d, _ in phases)
         print(f"{tls_id}: çevrim={cyc}s, ana faz={main_i}, yan faz={side_i}, bağlantı={len(phases[0][1])}")

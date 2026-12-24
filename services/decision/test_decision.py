@@ -9,6 +9,7 @@ Bu ikisi decision-service imajında bulunduğu için test container'da koşar:
         decision-service python /app/test_decision.py
 """
 import unittest
+from unittest.mock import patch
 
 import decision as d
 
@@ -48,7 +49,23 @@ class RerunReset(unittest.TestCase):
         self.assertEqual(st2.last_sim_time, 160.0)
 
 
+class ActuatedLimits(unittest.TestCase):
+    """Yoğunluk düzeyi, araç uyarmalı planın yeşil sınır kümesini seçer."""
+    def test_level_selects_limits(self):
+        window = {"avg_queue_main": 3, "avg_queue_side": 9}   # yön sonucu etkilememeli
+        for level, plan in (("low", "act_short"), ("medium", "act_wide"), ("high", "act_wide")):
+            self.assertEqual(d.target_program(d.TlsState(level=level), window), plan)
+
+    def test_configured_plans_exist_for_every_junction(self):
+        for level in ("low", "medium", "high"):
+            self.assertEqual(set(d.PROG["actuated"][d.CTRL["plan_for_level"][level]]), set(d.CFG["tls"]))
+
+
 class DirectionSwitch(unittest.TestCase):
+    def setUp(self):
+        # Eski eşik/yön politikası hâlâ seçilebilir: "high" verilmezse yön kuralı çalışır.
+        self.enterContext(patch.dict(d.CTRL, {"plan_for_level": {"low": "normal", "medium": "keep"}}))
+
     @staticmethod
     def window(main, side):
         return {"avg_queue_main": main, "avg_queue_side": side}

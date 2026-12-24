@@ -66,6 +66,49 @@ class CycleSwitchTest(unittest.TestCase):
             self.assertEqual(len(set(seen[tid])), 6, tid)
         print("18/18 program çifti: tüm faz süreleri, sarılar ve 90 saniyelik çevrim doğrulandı.")
 
+    def test_actuated_plans_keep_yellows_and_green_limits(self):
+        with open("/config/config.yaml", encoding="utf-8") as config:
+            cfg = yaml.safe_load(config)
+        limits, step = cfg["programs"]["actuated"], cfg["sumo"]["step_length"]
+        schedule = ["act_short", "act_wide", "normal", "act_wide", "act_short", "normal"]
+        traci.start(["sumo", "-c", "/sumo/scenarios/surge.sumocfg", "--no-step-log", "true"])
+        self.addCleanup(traci.close)
+        lights = traci.trafficlight
+        short = {tid: name for name, tid in cfg["tls"].items()}
+        base, count, current = {}, dict.fromkeys(short, 0), {}
+        for tid in short:
+            lights.setProgram(tid, "normal")
+            base[tid] = next(p.phases for p in lights.getAllProgramLogics(tid) if p.programID == "normal")
+        checked = 0
+        for _ in range(2400):
+            traci.simulationStep()
+            now = traci.simulation.getTime()
+            for tid, name in short.items():
+                phase = lights.getPhase(tid)
+                if tid not in current or current[tid][0] != phase:
+                    if tid in current:
+                        old, start, program = current[tid]
+                        if start is not None:
+                            spent = now - start
+                            if old in (0, 2) and program in limits:
+                                low, high = limits[program][name]["main" if old == 0 else "side"]
+                                self.assertTrue(low <= spent <= high, (name, program, old, spent))
+                            else:
+                                self.assertEqual(spent, base[tid][old].duration, (name, program, old))
+                            self.assertEqual(phase, (old + 1) % 4)
+                            checked += 1
+                        current[tid] = [phase, now, program]
+                    else:
+                        current[tid] = [phase, None, "normal"]
+                # Her çevrim başında bir kez başka plana geç (köprü de komutu bir kez uygular)
+                target = schedule[count[tid] % len(schedule)]
+                if (phase == 0 and current[tid][1] in (now, None)
+                        and apply_at_cycle_start(lights, tid, target, step)):
+                    count[tid] += 1
+                    current[tid][2] = target
+        self.assertTrue(all(n >= 2 * len(schedule) for n in count.values()), count)
+        print(f"Araç uyarmalı planlar: {checked} fazda sıra, sarılar ve yeşil sınırları doğrulandı.")
+
 
 if __name__ == "__main__":
     unittest.main()

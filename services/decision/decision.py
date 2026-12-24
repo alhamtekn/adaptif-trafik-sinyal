@@ -55,7 +55,7 @@ def level_of(q: float, prev: str) -> str:
 
 
 def target_program(st: TlsState, m: dict) -> str:
-    if st.level != "high":
+    if st.level in CTRL["plan_for_level"]:   # "high" tanımsızsa aşağıdaki yön kuralı çalışır
         st.opposite_streak = 0
         plan = CTRL["plan_for_level"][st.level]
         return st.program if plan == "keep" else plan
