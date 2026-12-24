@@ -1,0 +1,4 @@
+﻿seed,run_id,fixed_waiting_time,old_waiting_time,safe_waiting_time,direction_waiting_time,fixed_unfinished,old_unfinished,safe_unfinished,direction_unfinished,fixed_trips,old_trips,safe_trips,direction_trips,fixed_reversals,old_commands,old_reversals,safe_commands,safe_reversals,direction_commands,direction_reversals
+1,direction_surge_adaptive_seed1,97.43058433485288,155.66431827600496,183.53217612193058,134.22378781599667,148.0,311.0,396.0,312.0,2265.0,2102.0,1966.0,2101.0,0,21,15,17,14,7,5
+2,direction_surge_adaptive_seed2,46.79696472518458,318.72859922178986,152.56493240475214,157.0487505120852,81.0,513.0,273.0,314.0,2357.0,1543.0,2168.0,2127.0,0,9,4,13,8,13,8
+3,direction_surge_adaptive_seed3,79.41148701809598,266.95223352498897,217.97354497354496,171.00951248513675,112.0,522.0,565.0,487.0,2430.0,1739.0,1892.0,2036.0,0,12,5,15,8,14,7
