@@ -45,6 +45,9 @@ control:
     high_exit: 8
   n_consecutive: 3              # yüksek düzey kaç ardışık pencere sürerse plan değişir
   min_control_interval_s: 90    # iki plan değişikliği arasındaki en kısa süre (simülasyon saniyesi)
+  direction_switch:
+    min_queue_gap: 2        # karşı yönün ortalama araç farkı
+    consecutive_windows: 2  # art arda tamamlanmış pencere
   plan_for_level:
     low: normal
     # keep = mevcut planı koru. "normal" yapılırsa öncelikli plan kuyruğu orta düzeye indirdiği anda

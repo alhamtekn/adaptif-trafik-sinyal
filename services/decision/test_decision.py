@@ -48,5 +48,34 @@ class RerunReset(unittest.TestCase):
         self.assertEqual(st2.last_sim_time, 160.0)
 
 
+class DirectionSwitch(unittest.TestCase):
+    @staticmethod
+    def window(main, side):
+        return {"avg_queue_main": main, "avg_queue_side": side}
+
+    def test_holds_on_small_gap_and_resets_interrupted_streak(self):
+        st = d.TlsState(level="high", program=d.PROG["main_priority"])
+        self.assertEqual(d.target_program(st, self.window(3, 5)), st.program)
+        self.assertEqual(d.target_program(st, self.window(3, 4)), st.program)
+        self.assertEqual(st.opposite_streak, 0)
+        self.assertEqual(d.target_program(st, self.window(3, 5)), st.program)
+        self.assertEqual(d.target_program(st, self.window(3, 5)), d.PROG["side_priority"])
+
+    def test_reverse_direction_is_symmetric(self):
+        st = d.TlsState(level="high", program=d.PROG["side_priority"])
+        self.assertEqual(d.target_program(st, self.window(6, 4)), st.program)
+        self.assertEqual(d.target_program(st, self.window(6, 4)), d.PROG["main_priority"])
+
+    def test_normal_entry_and_density_transitions_keep_original_behavior(self):
+        st = d.TlsState(level="high")
+        self.assertEqual(d.target_program(st, self.window(4, 5)), d.PROG["side_priority"])
+        st.program = d.PROG["main_priority"]
+        d.target_program(st, self.window(3, 6))
+        st.level = "medium"
+        self.assertEqual(d.target_program(st, self.window(3, 6)), st.program)
+        self.assertEqual(st.opposite_streak, 0)
+        st.level = "low"
+        self.assertEqual(d.target_program(st, self.window(3, 6)), d.PROG["normal"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
