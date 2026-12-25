@@ -102,6 +102,14 @@
                       "side_priority": {
                         "color": "#ff9830",
                         "index": 2
+                      },
+                      "act_short": {
+                        "color": "#73bf69",
+                        "index": 3
+                      },
+                      "act_wide": {
+                        "color": "#b877d9",
+                        "index": 4
                       }
                     }
                   }
@@ -274,6 +282,16 @@
                   "text": "yan yol öncelikli",
                   "color": "#ff9830",
                   "index": 2
+                },
+                "act_short": {
+                  "text": "kısa yeşil sınırı",
+                  "color": "#73bf69",
+                  "index": 3
+                },
+                "act_wide": {
+                  "text": "geniş yeşil sınırı",
+                  "color": "#b877d9",
+                  "index": 4
                 }
               }
             }
