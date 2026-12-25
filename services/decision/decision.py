@@ -24,6 +24,7 @@ with open(E.get("CONFIG_PATH", "/config/config.yaml"), encoding="utf-8") as f:
     CFG = yaml.safe_load(f)
 CTRL = CFG["control"]
 TH = CTRL["thresholds"]
+DIRECTION_SWITCH = CTRL.get("direction_switch")
 PROG = CFG["programs"]
 
 
@@ -31,6 +32,7 @@ PROG = CFG["programs"]
 class TlsState:
     level: str = "low"
     high_streak: int = 0
+    opposite_streak: int = 0
     last_evaluated_end: int = 0        # değerlendirilen son pencerenin bitişi (ms)
     data_time: int = 0                 # bu kavşaktan görülen en yeni ölçüm zamanı (ms)
     last_sim_time: float = -1e9        # bu kavşaktan görülen en büyük simülasyon zamanı (sn)
@@ -52,14 +54,26 @@ def level_of(q: float, prev: str) -> str:
     return "low"
 
 
-def target_program(level: str, m: dict, current: str) -> str:
-    if level == "high":
-        return PROG["main_priority"] if m["avg_queue_main"] >= m["avg_queue_side"] else PROG["side_priority"]
-    plan = CTRL["plan_for_level"][level]
-    # "keep": mevcut planı koru. Öncelikli plan kuyruğu orta düzeye indirdiğinde hemen normale
-    # dönülürse kuyruk tekrar büyür ve plan gidip gelir (salınım); normale ancak düşük düzeyde dönülür.
-    return current if plan == "keep" else plan
+def target_program(st: TlsState, m: dict) -> str:
+    if st.level in CTRL["plan_for_level"]:   # "high" tanımsızsa aşağıdaki yön kuralı çalışır
+        st.opposite_streak = 0
+        plan = CTRL["plan_for_level"][st.level]
+        return st.program if plan == "keep" else plan
 
+    gap = m["avg_queue_main"] - m["avg_queue_side"]
+    candidate = PROG["main_priority"] if gap >= 0 else PROG["side_priority"]
+    if not DIRECTION_SWITCH or st.program == PROG["normal"] or candidate == st.program:
+        st.opposite_streak = 0
+        return candidate
+
+    if abs(gap) < DIRECTION_SWITCH["min_queue_gap"]:
+        st.opposite_streak = 0
+        return st.program
+
+    st.opposite_streak += 1
+    if st.opposite_streak < DIRECTION_SWITCH["consecutive_windows"]:
+        return st.program
+    return candidate
 
 def now_ms() -> int:
     return int(time.time() * 1000)
@@ -157,7 +171,7 @@ def evaluate(st: TlsState, m: dict, ch, producer) -> None:
     if m["mode"] != "adaptive":
         return
 
-    want = target_program(st.level, m, st.program)
+    want = target_program(st, m)
     streak_ok = st.level != "high" or st.high_streak >= CTRL["n_consecutive"]
     interval_ok = m["sim_time"] - st.last_switch_sim >= CTRL["min_control_interval_s"]
     if want == st.program or not (streak_ok and interval_ok):
@@ -176,6 +190,7 @@ def evaluate(st: TlsState, m: dict, ch, producer) -> None:
     print(f"{m['run_id']} {m['tls_id']}: {st.program} -> {want} "
           f"(düzey={st.level}, kuyruk={m['avg_queue']:.1f}, t={m['sim_time']:.0f})", flush=True)
     st.program, st.last_switch_sim = want, m["sim_time"]
+    st.opposite_streak = 0
 
 if __name__ == "__main__":
     main()

@@ -76,12 +76,20 @@ Script, `high_enter` değerini normal trafiğin p95'i, `medium_enter` değerini 
 
 ## Yol ağı
 
-Repodaki `sumo/net/corridor.net.xml` **geçici bir test ağıdır** (`sumo/build_placeholder_net.sh`). Gerçek konuma geçmek için:
+`sumo/net/corridor.net.xml`, İzmit Gazi Mustafa Kemal Bulvarı'ndaki üç sinyalli kavşağın gerçek yol ağıdır: Kavaklar Caddesi (K1), Adnan Menderes Bulvarı (K2), Yahyakaptan (K3). OpenStreetMap verisinden üretildi ve depoda hazır gelir; projeyi çalıştırmak için ağ üretmeniz gerekmez.
+
+Sistemi başka bir konuma taşımak için:
 
 1. openstreetmap.org → Export ile bölgeyi indirip `sumo/net/map.osm` olarak kaydedin.
 2. `docker compose run --rm --no-deps sumo-bridge sh /sumo/build_net_from_osm.sh`
 3. Ağı `netedit` ile kontrol edin. Ardından `config/config.yaml` içinde şunları güncelleyin: `tls` eşlemesi, `main_edges`, senaryo olaylarındaki şerit ID'leri. Ayrıca `sumo/scenarios/*.rou.xml` içindeki edge ID'lerini değiştirin.
 4. Sinyal programlarını yeniden üretin: `docker compose run --rm --no-deps sumo-bridge python /scripts/gen_tls_programs.py`
+
+## Kontrol kuralı ve rapor
+
+`config/config.yaml` içindeki varsayılan kural araç uyarmalı kontroldür: karar servisi yoğunluk düzeyine göre yeşilin alt ve üst sınırlarını seçer (`act_short`, `act_wide`), SUMO yeşili bu sınırlar içinde araca göre uzatır. İlk 24 koşudaki eşik kuralına dönüş, aynı dosyada `plan_for_level` altında açıklanır.
+
+Final raporu: [docs/rapor/final/final-rapor.pdf](docs/rapor/final/final-rapor.pdf)
 
 ## Yapılandırma
 

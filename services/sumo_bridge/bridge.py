@@ -8,6 +8,7 @@
 TraCI'ye bağlanan TEK servis budur; kontrol kararı burada verilmez.
 """
 import json
+import math
 import os
 import signal
 import sys
@@ -86,6 +87,26 @@ def count_queue(approach):
     return main, side
 
 
+def apply_at_cycle_start(lights, tid, program, step_length):
+    """Yeni planı ilk gözlenen çevrim adımında, aynı ışık durumunda başlat."""
+    elapsed = lights.getSpentDuration(tid)
+    if lights.getPhase(tid) != 0 or not math.isclose(elapsed, step_length):
+        return False
+    if lights.getProgram(tid) == program:
+        return True
+
+    target = next(logic for logic in lights.getAllProgramLogics(tid)
+                  if logic.programID == program)
+    first_phase = target.phases[0]
+    if first_phase.state != lights.getRedYellowGreenState(tid) or first_phase.duration <= elapsed:
+        raise ValueError(f"{tid}: {program} planının ilk fazı güvenli geçişle uyumlu değil")
+
+    lights.setProgram(tid, program)
+    # SUMO ilk fazın bir adımını zaten işlemiştir; çevrim başlangıcı kaymamalı.
+    lights.setPhase(tid, 0)
+    lights.setPhaseDuration(tid, first_phase.duration - elapsed)
+    return True
+
 def main() -> int:
     if MODE not in ("fixed", "adaptive"):
         log(f"CONTROL_MODE fixed veya adaptive olmalı, gelen: {MODE}")
@@ -140,6 +161,7 @@ def main() -> int:
     next_t = time.perf_counter()
     sent = applied = 0
     ev_i = 0
+    pending_commands = {}
 
     while not stop["flag"] and traci.simulation.getTime() < SIM_END:
         traci.simulationStep()
@@ -192,12 +214,24 @@ def main() -> int:
             tid = tls_map.get(cmd["tls_id"])
             if tid is None:
                 continue
-            traci.trafficlight.setProgram(tid, cmd["program"])
+            pending_commands[tid] = (cmd, sim_t)
+
+        for tid, (cmd, queued_sim_time) in list(pending_commands.items()):
+            if sim_t >= SIM_END:
+                break
+            previous_program = traci.trafficlight.getProgram(tid)
+            if not apply_at_cycle_start(traci.trafficlight, tid, cmd["program"], step_len):
+                continue
+            del pending_commands[tid]
+            if previous_program == cmd["program"]:
+                continue
+
             ack = {**cmd, "applied_at": now_ms(), "applied_sim_time": sim_t}
             producer.produce(TOPIC_APPLIED, key=cmd["tls_id"], value=json.dumps(ack))
             applied += 1
             log(f"t={sim_t:.0f} {cmd['tls_id']} -> {cmd['program']} "
-                f"(gecikme {ack['applied_at'] - cmd['source_produced_at']} ms)")
+                f"(çevrim bekleme {sim_t - queued_sim_time:.0f} sim sn; "
+                f"uçtan uca {ack['applied_at'] - cmd['source_produced_at']} ms)")
 
         if int(sim_t) % 300 == 0:
             log(f"t={sim_t:.0f} gönderilen={sent} uygulanan={applied} araç={traci.vehicle.getIDCount()}")
