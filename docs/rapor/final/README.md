@@ -2,7 +2,9 @@
 
 Teslim edilecek dosya: [final-rapor.pdf](final-rapor.pdf)
 
-Metin `sablon.html` içindedir. Karşılaştırma tabloları `../22-aralik`, `../yon-histerezisi` ve `../arac-uyarmali` altındaki CSV'lerden okunur; tabloları elle değiştirmeyin.
+Metin `sablon.html` içindedir. Karşılaştırma tabloları `../22-aralik`, `../yon-histerezisi`, `../arac-uyarmali` ve bu klasördeki `gercek-kosular.csv` dosyalarından okunur; tabloları elle değiştirmeyin.
+
+Bütün deney tabloları tek sayfada: [sonuclar.html](sonuclar.html). `gercek-kosular.csv`, SUMO çıktılarından `gercek_ozet.py` ile hesaplanır.
 
 Yeniden üretmek için depo kökünde:
 

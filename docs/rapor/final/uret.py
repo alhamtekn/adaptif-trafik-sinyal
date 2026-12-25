@@ -49,7 +49,7 @@ KAR = {(r["scenario"], r["metric"]): (float(r["fixed"]), float(r["adaptive"]))
        for r in oku("22-aralik/comparison.csv")}
 
 
-def karsilastirma(metrikler):
+def karsilastirma(metrikler, KAR=KAR, ad2="Adaptif"):
     govde = ""
     for k, ad in SEN.items():
         satir = []
@@ -58,19 +58,42 @@ def karsilastirma(metrikler):
             satir.append((ad if m == metrikler[0][0] else "", etiket, s(a, n), s(b, n), yuzde(a, b)))
         # her senaryo ayrı tbody: sayfa sonunda ortadan bölünmesin
         govde += re.search("<tbody>.*</tbody>", tablo([], satir))[0]
-    return re.sub("<tbody></tbody>", lambda _: govde, tablo(["Senaryo", "Ölçüt", "Sabit", "Adaptif", "Değişim"], []))
+    return re.sub("<tbody></tbody>", lambda _: govde, tablo(["Senaryo", "Ölçüt", "Sabit", ad2, "Değişim"], []))
 
 
-ana = karsilastirma([
+OLCUTLER = [
     ("waiting_time", "Bekleme (sn)", 2), ("travel_time", "Seyahat süresi (sn)", 2),
     ("throughput_veh_h", "Akış (araç/sa)", 0), ("avg_speed", "Ortalama hız (m/sn)", 2),
     ("stops", "Araç başına duruş", 2), ("queue_len_m_mean", "Ağdaki toplam kuyruk, ort. (m)", 1),
     ("queue_len_m_max", "En uzun şerit kuyruğu (m)", 1),
-    ("unfinished", "Süre sonunda ağda kalan", 1)])
+    ("unfinished", "Süre sonunda ağda kalan", 1)]
+ana = karsilastirma(OLCUTLER)
 
 # --- Politika sürümleri, ana yol yoğunluğu ---
 YON = oku("yon-histerezisi/yon-histerezisi-sonuclari.csv")
-GERCEK = {r["mod"]: r for r in oku("arac-uyarmali/gercek-kosu.csv")}
+GERCEK = oku("final/gercek-kosular.csv")
+assert len(GERCEK) == 12
+KAR2 = {(k, m): (KAR[k, m][0], mean(float(r[m]) for r in GERCEK if r["scenario"] == k))
+        for k in SEN for m, _, _ in OLCUTLER}
+uyarmali = karsilastirma([o for o in OLCUTLER if o[0] != "queue_len_m_max"], KAR2, "Araç uyarmalı")
+
+
+def grafik():
+    """Üç kontrolün senaryo bazında ortalama beklemesi."""
+    renk = [("Sabit", "#1f4e79"), ("İlk adaptif", "#a9b7c3"), ("Araç uyarmalı", "#0b7a5b")]
+    p, enb = [], 247.2
+    for i, (k, ad) in enumerate(SEN.items()):
+        x0 = 30 + i * 180
+        for j, v in enumerate((*KAR[k, "waiting_time"], KAR2[k, "waiting_time"][1])):
+            h, x = v / enb * 190, x0 + j * 48
+            p.append(f'<rect x="{x}" y="{230 - h:.1f}" width="42" height="{h:.1f}" fill="{renk[j][1]}"/>'
+                     f'<text x="{x + 21}" y="{224 - h:.1f}" text-anchor="middle" font-size="13">{s(v, 1)}</text>')
+        p.append(f'<text x="{x0 + 69}" y="250" text-anchor="middle" font-size="14">{ad}</text>')
+    for j, (ad, r) in enumerate(renk):
+        p.append(f'<rect x="{30 + j * 130}" y="268" width="13" height="13" fill="{r}"/>'
+                 f'<text x="{49 + j * 130}" y="279" font-size="13">{ad}</text>')
+    return f'<svg viewBox="0 0 740 290"><line x1="20" y1="230" x2="730" y2="230" stroke="#c9cfd6"/>{"".join(p)}</svg>'
+
 
 
 def surum(ad, on):
@@ -78,12 +101,13 @@ def surum(ad, on):
     return (ad, s(w[0]), s(w[1]), s(w[2]), s(mean(w)), s(sum(float(r[f"{on}_trips"]) for r in YON), 0))
 
 
-u = GERCEK["arac_uyarmali"]
+u = [r for r in GERCEK if r["scenario"] == "surge"]
 surumler = tablo(
     ["Kontrol", "Tohum 1", "Tohum 2", "Tohum 3", "Ortalama", "Biten (toplam)"],
     [surum("Sabit", "fixed"), surum("İlk adaptif (ana deney)", "old"), surum("+ güvenli faz geçişi", "safe"),
      surum("+ yön histerezisi", "direction"),
-     ("Araç uyarmalı", s(u["bekleme_sn"]), "koşulmadı", "koşulmadı", "–", "–")])
+     ("Araç uyarmalı", *(s(r["waiting_time"]) for r in u), s(mean(float(r["waiting_time"]) for r in u)),
+      s(sum(int(r["trips"]) for r in u), 0))])
 
 # --- Benzetim: ayarda kullanılmayan tohumlar 4-13 ---
 BEN = [r for r in oku("arac-uyarmali/benzetim-sonuclari.csv") if int(r["tohum"]) >= 4]
@@ -102,6 +126,14 @@ ek = tablo(["Senaryo", "Mod", "Tohum", "Biten", "Ağda kalan", "Seyahat (sn)", "
      s(r["travel_time"]), s(r["waiting_time"]), s(r["stops"]), s(r["avg_speed"]))
     for k in SEN for r in sorted(oku("22-aralik/summary_runs.csv"), key=lambda r: (r["mode"] != "fixed", int(r["seed"])))
     if r["scenario"] == k])
+
+
+SABIT = {(r["scenario"], r["seed"]): r for r in oku("22-aralik/summary_runs.csv") if r["mode"] == "fixed"}
+ek2 = tablo(["Senaryo", "Tohum", "Sabit bekleme (sn)", "Araç uyarmalı (sn)", "Değişim", "Biten, sabit → yeni", "Ağda kalan, sabit → yeni"], [
+    (SEN[r["scenario"]], r["seed"], s(b["waiting_time"]), s(r["waiting_time"]),
+     yuzde(float(b["waiting_time"]), float(r["waiting_time"])), f'{b["trips"]} → {r["trips"]}',
+     f'{s(b["unfinished"], 0)} → {r["unfinished"]}')
+    for r in GERCEK for b in [SABIT[r["scenario"], r["seed"]]]])
 
 
 # --- Koridor haritası, doğrudan SUMO ağından ---
@@ -139,8 +171,7 @@ def harita():
 yer = {"ANA": ana, "SURUMLER": surumler, "BENZETIM": benzetim, "EK": ek, "HARITA": harita(),
        "MIMARI": resim("mimari-veri-akisi.svg"), "F_BEKLEME": resim("22-aralik/fig_waiting_time.png"),
        "F_KUYRUK": resim("22-aralik/fig_queue_len_m_mean.png"),
-       "F_GERCEK": resim("arac-uyarmali/uyarmali-gercek-bekleme.svg"),
-       "F_BENZETIM": resim("arac-uyarmali/uyarmali-benzetim-bekleme.svg"),
+       "UYARMALI": uyarmali, "EK2": ek2, "F_GERCEK": grafik(),
        "F_TOHUM": resim("arac-uyarmali/uyarmali-tohum-surge.svg")}
 html = (D / "sablon.html").read_text(encoding="utf-8")
 html = re.sub(r"\{\{(\w+)\}\}", lambda m: yer[m[1]], html)
