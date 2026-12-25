@@ -46,7 +46,7 @@ sabit = {(r["scenario"], int(r["seed"])): r for r in oku("22-aralik/summary_runs
 
 
 def gercek(k, t):
-    ad = "uyarmali_surge_adaptive_seed1" if (k, t) == ("surge", 1) else f"uygercek_{k}_adaptive_seed{t}"
+    ad = f"uyk75_{k}_adaptive_seed{t}"
     log = KAYNAK / f"{ad}.log"
     if log.exists() and "bitti." in log.read_text(encoding="utf-8", errors="ignore"):
         return olc(KAYNAK / ad)
@@ -73,16 +73,14 @@ for k, ad in SEN.items():
 t_gercek = tablo(["Senaryo", "Tohum", "Sabit bekleme (sn)", "Araç uyarmalı (sn)", "Değişim", "Biten, sabit",
                   "Biten, uyarmalı", "Ağda kalan, sabit", "Ağda kalan, uyarmalı"], satir)
 
-ben = [r for r in oku("arac-uyarmali/benzetim-sonuclari.csv") if int(r["tohum"]) >= 4]
+ben = oku("final/sinama-k3.csv")
 satir = []
-for k, ad in SEN.items():
+for k in ("normal", "surge", "side_surge"):
     r = [x for x in ben if x["senaryo"] == k]
-    a, b = (mean(float(x[c]) for x in r) for c in ("sabit_bekleme", "yeni_bekleme"))
-    p, q = (sum(int(x[c]) for x in r) for c in ("sabit_biten", "yeni_biten"))
-    az = sum(float(x["yeni_bekleme"]) < float(x["sabit_bekleme"]) for x in r)
-    satir.append((ad, s(a, 1), s(b, 1), fark(a, b), f"{az} / {len(r)}", s(p, 0), s(q, 0)))
-t_ben = tablo(["Senaryo", "Sabit bekleme (sn)", "Araç uyarmalı (sn)", "Değişim", "Beklemesi azalan tohum",
-               "Biten, sabit", "Biten, uyarmalı"], satir, "tek")
+    a, b, c = (mean(float(x[q]) for x in r) for q in ("sabit_bekleme", "k3_64_bekleme", "k3_75_bekleme"))
+    az = sum(float(x["k3_75_bekleme"]) < float(x["sabit_bekleme"]) for x in r)
+    satir.append((SEN[k], s(a, 1), s(b, 1), s(c, 1), fark(a, c), f"{az} / {len(r)}"))
+t_ben = tablo(["Senaryo", "Sabit bekleme (sn)", "K3 en çok 64 sn", "K3 en çok 75 sn (son)", "Sabite göre", "Sabitten iyi tohum"], satir, "tek")
 
 kar = {(r["scenario"], r["metric"]): (float(r["fixed"]), float(r["adaptive"])) for r in oku("22-aralik/comparison.csv")}
 OLCUT = [("waiting_time", "Bekleme (sn)", 2, False), ("travel_time", "Seyahat süresi (sn)", 2, False),
@@ -112,7 +110,9 @@ for on, ad in (("fixed", "Sabit plan"), ("old", "İlk adaptif"), ("safe", "Güve
     w = [float(r[f"{on}_waiting_time"]) for r in yon]
     satir.append((ad, *map(s, w), s(mean(w)), "–" if on == "fixed" else fark(74.54634535937781, mean(w))))
 u = [gercek("surge", t) for t in (1, 2, 3)]
-satir.append(("Araç uyarmalı", *(s(x["waiting_time"]) if x else "<i>bitmedi</i>" for x in u),
+i64 = [float(r["waiting_time"]) for r in oku("final/gercek-kosular-k3-64.csv") if r["scenario"] == "surge"]
+satir.append(("Araç uyarmalı, K3 en çok 64 sn", *map(s, i64), s(mean(i64)), fark(74.54634535937781, mean(i64))))
+satir.append(("Araç uyarmalı, K3 en çok 75 sn", *(s(x["waiting_time"]) if x else "<i>bitmedi</i>" for x in u),
               *((s(mean(x["waiting_time"] for x in u)), fark(74.54634535937781, mean(x["waiting_time"] for x in u)))
                 if all(u) else ("<i>bitmedi</i>", ""))))
 t_surum = tablo(["Kontrol", "Tohum 1", "Tohum 2", "Tohum 3", "Ortalama (sn)", "Sabite göre"], satir, "tek")
@@ -145,7 +145,7 @@ th:first-child,td:first-child{{text-align:left;font-weight:600}}.ort td{{backgro
 <h2>2. Son sistem, koşu koşu</h2>
 <p>Sabit değerler, aynı tohumla yapılan ana deney koşularındandır.</p>{t_gercek}
 <h2>3. Son sistem, yeni tohumlarda benzetim</h2>
-<p>Tohum 4–13 ortalaması. Bu tohumlar ayar yapılırken kullanılmadı. Benzetimde Kafka ve Spark çalışmaz ve sonuçlar gerçek hattan iyimser çıkar.</p>{t_ben}
+<p>Tohum 14–23 ortalaması. Bu tohumlar ayar yapılırken kullanılmadı. Şerit kapanması benzetimde denenmedi. Benzetimde Kafka ve Spark çalışmaz ve sonuçlar gerçek hattan iyimser çıkar.</p>{t_ben}
 <h2>4. Kural nasıl gelişti: ana yol yoğunluğu</h2>
 <p>Ortalama bekleme, gerçek veri hattı. Son satır bugünkü sistemdir.</p>{t_surum}
 <h2>5. Geçmiş: artık kullanılmayan ilk kural</h2>

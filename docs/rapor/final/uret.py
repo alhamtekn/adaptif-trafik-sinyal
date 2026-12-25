@@ -101,25 +101,28 @@ def surum(ad, on):
     return (ad, s(w[0]), s(w[1]), s(w[2]), s(mean(w)), s(sum(float(r[f"{on}_trips"]) for r in YON), 0))
 
 
-u = [r for r in GERCEK if r["scenario"] == "surge"]
+def uyarmali_satir(ad, kayit):
+    u = [r for r in kayit if r["scenario"] == "surge"]
+    w = [float(r["waiting_time"]) for r in u]
+    return (ad, *map(s, w), s(mean(w)), s(sum(int(r["trips"]) for r in u), 0))
+
+
 surumler = tablo(
     ["Kontrol", "Tohum 1", "Tohum 2", "Tohum 3", "Ortalama", "Biten (toplam)"],
     [surum("Sabit", "fixed"), surum("İlk adaptif (ana deney)", "old"), surum("+ güvenli faz geçişi", "safe"),
      surum("+ yön histerezisi", "direction"),
-     ("Araç uyarmalı", *(s(r["waiting_time"]) for r in u), s(mean(float(r["waiting_time"]) for r in u)),
-      s(sum(int(r["trips"]) for r in u), 0))])
+     uyarmali_satir("Araç uyarmalı, K3 en çok 64 sn", oku("final/gercek-kosular-k3-64.csv")),
+     uyarmali_satir("Araç uyarmalı, K3 en çok 75 sn", GERCEK)])
 
-# --- Benzetim: ayarda kullanılmayan tohumlar 4-13 ---
-BEN = [r for r in oku("arac-uyarmali/benzetim-sonuclari.csv") if int(r["tohum"]) >= 4]
+# --- Benzetim: ayarda kullanılmayan tohumlar 14-23 ---
+BEN = oku("final/sinama-k3.csv")
 ben = []
-for k, ad in SEN.items():
+for k in ("normal", "surge", "side_surge"):
     r = [x for x in BEN if x["senaryo"] == k]
-    a, b = (mean(float(x[c]) for x in r) for c in ("sabit_bekleme", "yeni_bekleme"))
-    az = sum(float(x["yeni_bekleme"]) < float(x["sabit_bekleme"]) for x in r)
-    ba, bb = (sum(int(x[c]) for x in r) for c in ("sabit_biten", "yeni_biten"))
-    ben.append((ad, s(a, 1), s(b, 1), yuzde(a, b), f"{az}/{len(r)}", f"{s(ba, 0)} → {s(bb, 0)}"))
-benzetim = tablo(["Senaryo", "Sabit (sn)", "Araç uyarmalı (sn)", "Değişim",
-                  "Azalan tohum", "Biten yolculuk"], ben)
+    a, b, c = (mean(float(x[q]) for x in r) for q in ("sabit_bekleme", "k3_64_bekleme", "k3_75_bekleme"))
+    az = sum(float(x["k3_75_bekleme"]) < float(x["sabit_bekleme"]) for x in r)
+    ben.append((SEN[k], s(a, 1), s(b, 1), s(c, 1), yuzde(a, c), f"{az}/{len(r)}"))
+benzetim = tablo(["Senaryo", "Sabit (sn)", "K3 en çok 64 sn", "K3 en çok 75 sn", "Sabite göre", "Sabitten iyi tohum"], ben)
 
 ek = tablo(["Senaryo", "Mod", "Tohum", "Biten", "Ağda kalan", "Seyahat (sn)", "Bekleme (sn)", "Duruş", "Hız (m/sn)"], [
     (SEN[r["scenario"]], "Sabit" if r["mode"] == "fixed" else "Adaptif", r["seed"], r["trips"], s(r["unfinished"], 0),
@@ -171,8 +174,7 @@ def harita():
 yer = {"ANA": ana, "SURUMLER": surumler, "BENZETIM": benzetim, "EK": ek, "HARITA": harita(),
        "MIMARI": resim("mimari-veri-akisi.svg"), "F_BEKLEME": resim("22-aralik/fig_waiting_time.png"),
        "F_KUYRUK": resim("22-aralik/fig_queue_len_m_mean.png"),
-       "UYARMALI": uyarmali, "EK2": ek2, "F_GERCEK": grafik(),
-       "F_TOHUM": resim("arac-uyarmali/uyarmali-tohum-surge.svg")}
+       "UYARMALI": uyarmali, "EK2": ek2, "F_GERCEK": grafik()}
 html = (D / "sablon.html").read_text(encoding="utf-8")
 html = re.sub(r"\{\{(\w+)\}\}", lambda m: yer[m[1]], html)
 (D / "final-rapor.html").write_text(html, encoding="utf-8")

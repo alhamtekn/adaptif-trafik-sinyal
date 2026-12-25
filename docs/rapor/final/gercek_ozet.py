@@ -37,7 +37,7 @@ if __name__ == "__main__":
     satir = []
     for s in SEN:
         for t in (1, 2, 3):
-            ad = "uyarmali_surge_adaptive_seed1" if (s, t) == ("surge", 1) else f"uygercek_{s}_adaptive_seed{t}"
+            ad = f"uyk75_{s}_adaptive_seed{t}"
             satir.append({"scenario": s, "seed": t, **{k: round(v, 4) for k, v in olc(kaynak / ad).items()}})
     with open(D / "gercek-kosular.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, satir[0], lineterminator="\n")
