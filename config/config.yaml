@@ -37,7 +37,7 @@ programs:
     act_wide:       # yoğun trafik: yeşil daha çok uzayabilir
       K1: {main: [15, 60], side: [8, 30]}
       K2: {main: [15, 60], side: [8, 35]}
-      K3: {main: [20, 64], side: [15, 30]}
+      K3: {main: [20, 75], side: [15, 30]}
   # Ölçülen kritik akım oranları, kavşak başına main ve side (talep / doygun akım).
   # Normal, tohum 1: gözlenen geliş / 1900 araç/saat/şerit (varsayım).
   webster_flow_ratios:

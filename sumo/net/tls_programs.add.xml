@@ -84,7 +84,7 @@
         <phase duration="3" state="rrryyyyyrrGGrrryyy"/>
     </tlLogic>
     <tlLogic id="joinedS_3700597917_6518087951_6518098789" type="actuated" programID="act_wide" offset="0">
-        <phase duration="20" minDur="20" maxDur="64" state="GGGrrrrrGGGGGGGrrr"/>
+        <phase duration="20" minDur="20" maxDur="75" state="GGGrrrrrGGGGGGGrrr"/>
         <phase duration="3" state="yyyrrrrryyGGyyyrrr"/>
         <phase duration="15" minDur="15" maxDur="30" state="rrrGGGGGrrGGrrrGGG"/>
         <phase duration="3" state="rrryyyyyrrGGrrryyy"/>
