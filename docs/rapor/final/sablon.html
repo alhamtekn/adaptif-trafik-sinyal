@@ -1,161 +1,167 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><title>Adaptif Trafik Sinyal Kontrol Sistemi: Proje Raporu</title>
+<html lang="tr"><head><meta charset="utf-8"><title>Gerçek Zamanlı Akış Verisiyle Eşik Tabanlı Adaptif Trafik Sinyal Kontrolü</title>
 <style>
-@page{size:A4;margin:20mm 19mm 18mm}
+@page{size:A4;margin:19mm 15mm 20mm}
 *{box-sizing:border-box}
-body{font:10.5pt/1.5 "Segoe UI",Arial,sans-serif;color:#1b1f24;margin:0;max-width:172mm}
-h1{font-size:21pt;line-height:1.2;margin:0 0 3mm}
-h2{font-size:14pt;margin:8mm 0 2mm;color:#1f4e79;break-after:avoid}
-h3{font-size:11.5pt;margin:5mm 0 1mm;break-after:avoid}
-p{margin:0 0 2.6mm}ul,ol{margin:0 0 3mm;padding-left:6mm}li{margin-bottom:1mm}
-.kunye{color:#4c5560;border-bottom:1px solid #c9cfd6;padding-bottom:4mm;margin-bottom:5mm}
-.ozet{background:#eff4f9;padding:4mm 5mm;margin-bottom:4mm}.ozet h2{margin-top:0}
-table{width:100%;border-collapse:collapse;font-size:9pt;margin:1mm 0 4mm;font-variant-numeric:tabular-nums}
-thead{display:table-header-group}.sag tbody{break-inside:avoid}.ek tbody{break-inside:auto}.sag1 td{white-space:nowrap}tr{break-inside:avoid}
-th{background:#1f4e79;color:#fff;font-weight:600;text-align:left;padding:1.4mm 2mm}
-td{padding:1.1mm 2mm;border-bottom:1px solid #dde2e7}
-.sag td:nth-child(n+3),.sag th:nth-child(n+3){text-align:right}
-.sag1 td:nth-child(n+2),.sag1 th:nth-child(n+2){text-align:right}
-.sag td:first-child{font-weight:600}
-figure{margin:3mm 0 5mm;break-inside:avoid}figure img,figure svg{width:100%;height:auto;display:block}
-figure.orta img{width:78%;margin:auto}
-figcaption,.tb{font-size:9pt;color:#4c5560;margin-top:1.5mm}.tb{margin:4mm 0 1mm;color:#1b1f24;font-weight:600;break-after:avoid}
-.harita{max-height:42mm;border:1px solid #c9cfd6}.ek{font-size:8.4pt}.sayfa{break-before:page}
+body{font:10pt/1.17 "Times New Roman",Times,serif;color:#000;margin:0;text-align:justify;hyphens:auto}
+h1{font-size:22pt;font-weight:400;line-height:1.1;text-align:center;margin:0 0 4mm;hyphens:none}
+.yazar{text-align:center;font-size:10.5pt;line-height:1.3;margin-bottom:6mm}.yazar i{font-size:10pt}
+.iki{column-count:2;column-gap:5mm}
+h2{font-size:10pt;font-weight:400;font-variant:small-caps;text-align:center;margin:3.2mm 0 1.4mm;break-after:avoid}
+h3{font-size:10pt;font-weight:400;font-style:italic;text-align:left;margin:2.4mm 0 1mm;break-after:avoid}
+p{margin:0;text-indent:3.6mm;orphans:2;widows:2}
+.oz{font-size:9pt;font-weight:700;text-indent:3.6mm;margin-bottom:1.6mm}
+ul,ol{margin:.8mm 0;padding-left:5.5mm}li{margin-bottom:.5mm}
+.dn{display:flex;align-items:center;margin:1.6mm 0;break-inside:avoid;text-indent:0}.dn>span:first-child{flex:1;text-align:center}
+.dn i,.v{font-style:italic}sub,sup{font-size:7pt;line-height:0}
+.kesir{display:inline-block;vertical-align:middle;text-align:center}.kesir>span{display:block;padding:0 1mm}.kesir>span+span{border-top:.6pt solid #000}
+.tb{font-size:8pt;text-align:center;margin:3mm 0 1mm;break-after:avoid;hyphens:none;text-indent:0}.tb span{font-variant:small-caps}
+table{width:100%;border-collapse:collapse;font-size:8pt;line-height:1.2;margin:0 0 3mm;border-top:.8pt solid #000;border-bottom:.8pt solid #000;text-align:left;hyphens:none}
+thead{display:table-header-group}th{font-weight:700;border-bottom:.5pt solid #000;padding:.7mm .8mm;vertical-align:bottom}
+td{padding:.45mm .8mm}tr{break-inside:avoid}.sag1 table,.iki>table{break-inside:avoid}td{white-space:nowrap}.iki>table td{white-space:normal}.sag tbody{break-inside:avoid}.sag tbody+tbody td{}.sag tbody tr:first-child td{border-top:.4pt solid #999}
+.sag td:nth-child(n+3),.sag th:nth-child(n+3),.sag1 td:nth-child(n+2),.sag1 th:nth-child(n+2){text-align:right}
+.ek td:nth-child(2),.ek th:nth-child(2){text-align:left}
+figure{margin:2mm 0 3mm;break-inside:avoid}figure img,figure svg{width:100%;height:auto;display:block}
+.ekler{margin-top:2mm}.ekler table{font-size:7pt;line-height:1.05}.ekler td{padding:.12mm .8mm}.ekler h2{margin:1.5mm 0 .5mm}.ekler .tb{margin:1mm 0 .5mm}.ekler table{break-inside:auto}
+figure svg text{font-family:Arial,sans-serif}
+figcaption{font-size:8pt;margin-top:1mm;text-align:justify}
+.genis{margin:0 0 4mm}.kay{font-size:8pt;padding-left:6mm;list-style:none;counter-reset:k}.kay li{counter-increment:k}.kay li::before{content:'[' counter(k) ']';float:left;margin-left:-6mm}.tb i{font-variant:normal}.kay li{margin-bottom:.7mm}
+code{font:8.5pt Consolas,monospace}
 </style></head><body>
 
-<h1>Gerçek Zamanlı Büyük Veri Tabanlı Adaptif Trafik Sinyal Kontrol Sistemi</h1>
-<div class="kunye">Yazılım Geliştirme I, 2. Proje · Final raporu · 25 Aralık 2026<br>Çalışma alanı: İzmit, Gazi Mustafa Kemal Bulvarı · Hazırlayanlar: Ali ve Onur</div>
+<h1>Gerçek Zamanlı Akış Verisiyle Eşik Tabanlı Adaptif Trafik Sinyal Kontrolü: İzmit Gazi Mustafa Kemal Bulvarı Örneği</h1>
+<div class="yazar">Ali ve Onur (Grup 6)<br><i>Yazılım Geliştirme Laboratuvarı I, 2. Proje · Kocaeli Üniversitesi · 25 Aralık 2026</i></div>
 
-<div class="ozet"><h2>Özet</h2>
-<p>İzmit Gazi Mustafa Kemal Bulvarı'ndaki birbirine bağlı üç sinyalli kavşakta sabit zamanlı ve eşik tabanlı adaptif sinyal kontrolünü karşılaştırdık. Trafik SUMO'da benzetildi; ölçümler Kafka üzerinden Spark'a aktı, karar servisi plan seçti, sonuçlar ClickHouse'ta saklanıp Grafana'da gösterildi.</p>
-<p>Ana deney 4 senaryo × 2 kontrol × 3 tohum olmak üzere 24 koşudur. <b>İlk adaptif kural dört senaryoda da ortalama beklemeyi düşüremedi;</b> ana yol yoğunluğunda bekleme 74,55 saniyeden 247,12 saniyeye çıktı.</p>
-<p>Nedenini araştırıp kuralı dört adımda geliştirdik. <b>Son sürüm olan araç uyarmalı kontrol, gerçek veri hattındaki 12 koşuda dört senaryonun da ortalama beklemesini sabit plana göre düşürdü:</b> üç senaryoda %53–62, ana yol yoğunluğunda %27,1. Bekleme 12 koşunun 12'sinde azaldı. Bu ek çalışma ilk sonuçlar görüldükten sonra yapıldı; ana deneyin yerine geçmez, yanına eklenir.</p></div>
+<div class="iki">
+<p class="oz"><i>Özet</i>—Bu çalışmada İzmit'teki bağlantılı üç sinyalli kavşak için, akış verisiyle çalışan eşik tabanlı bir sinyal kontrol sistemi geliştirilmiş ve talebe göre hesaplanmış 90 saniyelik sabit planla karşılaştırılmıştır. SUMO ölçümleri Apache Kafka ile taşınır, Spark Structured Streaming ile pencerelenir; ayrı bir karar servisi plan seçer ve plan TraCI ile uygulanır. Dört senaryo ve üç rastgele tohumla yapılan 24 koşuluk ana deneyde ilk eşik kuralı hiçbir senaryoda ortalama beklemeyi düşürememiş, ana yol yoğunluğunda beklemeyi 74,55 saniyeden 247,12 saniyeye çıkarmıştır. Nedenleri incelendikten sonra geliştirilen araç uyarmalı kural, gerçek veri hattındaki 12 koşunun tamamında beklemeyi azaltmıştır; senaryo ortalamalarında azalma %27,1 ile %62,0 arasındadır. Bu kural ana deneyden sonra ayarlanmıştır; sonuçlar sentetik talep ve üç tohumla sınırlıdır.</p>
+<p class="oz"><i>Anahtar Kelimeler</i>—adaptif sinyal kontrolü, akış işleme, Apache Kafka, Spark Structured Streaming, SUMO, araç uyarmalı kontrol, histerezis</p>
 
-<h2>1. Problem tanımı ve amaç</h2>
-<p>Sabit zamanlı sinyal planları kısa süreli ya da bölgesel talep değişimine uyum sağlayamaz. Bu projede bağlantılı kavşaklardan gelen akış verisi yakın gerçek zamanlı izlenir ve yoğunluk belirli eşikleri aştığında uygun sinyal planı otomatik seçilir. Makine öğrenmesi kullanılmaz; karar yalnızca ölçülebilir göstergelere ve eşiklere dayanır.</p>
-<p>Yanıt aranan soru şudur: eşik tabanlı bu kontrol, talebe göre hesaplanmış bir sabit plana karşı trafik performansını nasıl değiştirir ve karar zinciri ne kadar gecikme ekler?</p>
+<h2>I. Giriş</h2>
+<p>Sabit zamanlı sinyal planları kısa süreli ya da bölgesel talep değişimine uyum sağlayamaz. Bu çalışmanın problemi, bağlantılı kavşaklardan gelen verinin yakın gerçek zamanlı çözümlenmesi ve yoğunluk belirli eşikleri aştığında uygun sinyal planının otomatik seçilmesidir. Makine öğrenmesi kullanılmamıştır; karar yalnızca ölçülebilir göstergelere ve eşiklere dayanır.</p>
+<p>İki soruya yanıt aranmıştır: (i) eşik tabanlı kontrol, talebe göre hesaplanmış sabit plana karşı trafik performansını nasıl değiştirir, (ii) akış işleme zinciri kontrol döngüsüne ne kadar gecikme ekler?</p>
+<p>Çalışmanın katkıları şunlardır: ölçümden sinyale kadar kapalı çalışan, çözümleme ve karar katmanları ayrılmış bir sistem; ilk kuralın neden başarısız olduğunun ayrıştırılması; bu bulguya dayanan ve ayrı tohumlarda sınanan bir kontrol kuralı.</p>
 
-<h2>2. Seçilen konum</h2>
-<p>Koridor, Gazi Mustafa Kemal Bulvarı üzerinde ardışık üç sinyalli kavşaktan oluşur: <b>K1</b> Kavaklar Caddesi, <b>K2</b> Adnan Menderes Bulvarı, <b>K3</b> Yahyakaptan bağlantı kavşağı. Bir kavşaktan çıkan araçlar sonrakine ulaştığı için birinin sinyali diğerinin kuyruğunu etkiler.</p>
-<figure>{{HARITA}}<figcaption>Şekil 1. SUMO ağında koridor. Koyu çizgi Gazi Mustafa Kemal Bulvarı, noktalar sinyalli kavşaklar. Harita verisi: © OpenStreetMap katkıcıları (ODbL).</figcaption></figure>
-
-<h2>3. Veri ve senaryo hazırlama</h2>
-<p>Yol geometrisi OpenStreetMap'ten alındı (enlem 40,7655–40,7695, boylam 29,9535–29,9695) ve <code>netconvert</code> ile SUMO ağına dönüştürüldü. Yakın kavşak noktaları birleştirildi, yalnızca otomobile açık yollar tutuldu. Gerçek sayım verisi yoktur: talep sentetiktir, araç gelişleri Poisson dağılımlıdır ve rastgele tohumla tekrarlanabilir.</p>
-<div class="tb">Tablo 1. Senaryolar (her koşu 3.600 simülasyon saniyesi)</div>
+<h2>II. Çalışma Alanı ve Senaryolar</h2>
+<h3>A. Yol Ağı</h3>
+<p>Koridor, Gazi Mustafa Kemal Bulvarı üzerindeki ardışık üç sinyalli kavşaktır: Kavaklar Caddesi (K1), Adnan Menderes Bulvarı (K2) ve Yahyakaptan bağlantı kavşağı (K3) (Şekil 1). Geometri OpenStreetMap'ten [6] alınmış (enlem 40,7655–40,7695, boylam 29,9535–29,9695) ve <code>netconvert</code> ile SUMO [2] ağına dönüştürülmüştür. Yakın kavşak noktaları birleştirilmiş, yalnızca otomobile açık yollar tutulmuştur.</p>
+<figure>{{HARITA}}<figcaption>Şekil 1. SUMO ağında çalışma koridoru. Koyu çizgi Gazi Mustafa Kemal Bulvarı'dır. Harita verisi: © OpenStreetMap katkıcıları (ODbL).</figcaption></figure>
+<h3>B. Talep</h3>
+<p>Gerçek sayım verisi kullanılmamıştır. Araç gelişleri Poisson sürecidir; bulvarda yön başına 0,17 ve 0,15 araç/s, yan yol akımlarında 0,03–0,05 araç/s hızındadır. Rastgele tohum gelişleri belirler ve koşuyu tekrarlanabilir kılar. Senaryolar Tablo I'dedir; her koşu 3.600 simülasyon saniyesidir.</p>
+<div class="tb">TABLO I<br><span>Senaryolar</span></div>
 <table><thead><tr><th>Senaryo</th><th>Tanım</th></tr></thead><tbody>
-<tr><td>Normal</td><td>Temel talep; bulvarda ve üç kavşağın yan yollarında sürekli akış</td></tr>
-<tr><td>Ana yol yoğunluğu</td><td>1200–2400 saniye arasında bulvarda batı–doğu yönünde ani talep artışı</td></tr>
-<tr><td>Yan yol yoğunluğu</td><td>1200–2400 saniye arasında K2'nin yan yolundan yüksek katılım</td></tr>
-<tr><td>Şerit kapanması</td><td>Normal talep; 900–2700 saniye arasında bulvarda bir şerit kapalı</td></tr></tbody></table>
+<tr><td>Normal</td><td>Temel talep</td></tr>
+<tr><td>Ana yol yoğunluğu</td><td>1200–2400 s arasında bulvarda batı–doğu yönünde +0,22 araç/s</td></tr>
+<tr><td>Yan yol yoğunluğu</td><td>1200–2400 s arasında K2 yan yolunda yön başına +0,12 araç/s</td></tr>
+<tr><td>Şerit kapanması</td><td>Temel talep; 900–2700 s arasında bulvarda bir şerit kapalı</td></tr></tbody></table>
 
-<h2>4. Yazılım mimarisi</h2>
-<ol>
-<li><b>Köprü (sumo-bridge)</b> SUMO'ya TraCI ile bağlanan tek servistir. Kavşak ölçümlerini <code>traffic-raw</code> konusuna yazar, gelen plan komutunu uygular.</li>
-<li><b>Spark Structured Streaming</b> ölçümleri 24 saniyelik, 6 saniyede bir kayan pencerelerde kuyruk, bekleme, hız ve doluluk göstergelerine çevirir. Karar vermez.</li>
-<li><b>Karar servisi</b> pencere sonuçlarına eşik kurallarını uygular ve komutu <code>signal-commands</code> konusuna yazar.</li>
-<li><b>Köprü</b> komutu uyguladığı anı <code>control-applied</code> konusuna bildirir; uçtan uca gecikme buradan hesaplanır.</li>
-<li><b>ClickHouse</b> göstergeleri, kararları ve uygulama kayıtlarını saklar. <b>Grafana</b> kavşakların anlık durumunu, seçili planı, kuyruk ve beklemeyi, kontrol değişikliklerinin zaman çizelgesini gösterir.</li></ol>
-<figure>{{MIMARI}}<figcaption>Şekil 2. Sistem mimarisi ve veri akışı.</figcaption></figure>
-<p>Analiz ve kontrol ayrı servislerdedir; karar kuralını değiştirmek için Spark koduna dokunulmaz. Servisler Docker Compose ile başlatılır. Servis adresleri ve konu adları <code>.env</code>, kavşak ve eşik ayarları <code>config/config.yaml</code> dosyasındadır.</p>
+<h2>III. Sistem Mimarisi</h2>
+<p>Sistem, Docker Compose ile başlatılan servislerden oluşur (Şekil 2). <i>Köprü</i>, SUMO'ya TraCI [3] ile bağlanan tek servistir; simülasyonu bir saniyelik adımlarla ilerletir ve her kavşağın ölçümünü Kafka'nın [4] <code>traffic-raw</code> konusuna yazar. <i>Spark</i> [5] ölçümleri pencereler ve sonucu <code>tls-metrics</code> konusu ile ClickHouse'a [7] yazar. <i>Karar servisi</i> bu göstergelere kuralları uygular ve komutu <code>signal-commands</code> konusuna gönderir. Köprü komutu uyguladığı anı <code>control-applied</code> konusuna bildirir. Grafana [8] kavşakların kuyruk, bekleme ve hız serilerini, plan zaman çizelgesini ve gecikmeyi gösterir (Şekil 3).</p>
+<p>Spark karar üretmez, karar servisi ham veriyi çözümlemez. Böylece kontrol kuralı, akış işine dokunulmadan değiştirilebilir. Servis adresleri ve konu adları <code>.env</code>, kavşak eşlemesi ve kontrol parametreleri <code>config/config.yaml</code> dosyasındadır.</p>
+<h3>A. Pencereleme</h3>
+<p>Göstergeler olay zamanına göre 24 s uzunlukta, 6 s kayan pencerelerde hesaplanır; geç gelen veri için 6 s filigran kullanılır. Koşular gerçek zamanın 5 katı hızda yürütüldüğünden bir pencere 120 simülasyon saniyesini kapsar ve 90 s'lik çevrimden uzundur. Pencere çevrimden kısa olsaydı ölçüm, talebi değil ışığın fazını yansıtırdı. Kısmi pencereyle karar verilmemesi için yalnızca tamamlanmış pencereler değerlendirilir.</p>
+<h3>B. Kuyruk Ölçümü</h3>
+<p>Kuyruk, dur çizgisinin gerisindeki 150 m içinde hızı 0,1 m/s altında olan araçların sayısıdır; daha yakında bir sinyal varsa ölçüm orada kesilir. Ana ve yan yön kuyrukları ayrı tutulur.</p>
+</div>
 
-<h2>5. Eşik ve kontrol mantığı</h2>
-<h3>5.1 Sabit plan</h3>
-<p>Karşılaştırmanın adil olması için sabit planın yeşil payları Webster yaklaşımıyla, ölçülen şerit talebinin 1.900 araç/saat/şerit doygun akım varsayımına oranından hesaplandı. Ana/yan yeşil süreleri K1'de 58/20, K2'de 46/32, K3'te 64/20 saniyedir. Çevrim 90 saniyedir.</p>
-<h3>5.2 Yoğunluk düzeyleri</h3>
-<div class="tb">Tablo 2. Ana deneydeki eşikler (penceredeki ortalama duran araç sayısı)</div>
-<table><thead><tr><th>Düzey</th><th>Giriş</th><th>Çıkış</th><th>Seçilen plan</th></tr></thead><tbody>
-<tr><td>Düşük</td><td>–</td><td>–</td><td>Normal plan</td></tr>
-<tr><td>Orta</td><td>6</td><td>4</td><td>Yürürlükteki plan korunur</td></tr>
-<tr><td>Yüksek</td><td>11</td><td>8</td><td>Kuyruğu büyük yöne öncelik (en çok 15 saniye yeşil aktarımı)</td></tr></tbody></table>
-<p>Giriş ve çıkış eşiklerinin farklı olması (histerezis), kuyruk eşik çevresinde oynarken planın gidip gelmesini önler. Yüksek düzeyde plan değişimi için üç ardışık pencere, iki değişim arasında da en az 90 simülasyon saniyesi gerekir. Eşikler sabit planlı kalibrasyon koşularındaki kuyruk dağılımından belirlendi (normal trafikte %75'lik değer 5,8, %95'lik değer 10,8).</p>
+<figure class="genis">{{MIMARI}}<figcaption>Şekil 2. Sistem mimarisi ve veri akışı. Oklar Kafka konularını ve veritabanı erişimlerini gösterir.</figcaption></figure>
+{{GRAFANA}}
 
-<h2>6. Deneysel tasarım</h2>
-<p>Dört senaryo, sabit ve adaptif kontrolle, 1, 2 ve 3 numaralı tohumlarla çalıştırıldı (24 koşu). Aynı tohumda iki kontrol de aynı ağı, talebi, süreyi ve başlangıç planını kullandı. Parametreler 21 Aralık'ta donduruldu.</p>
-<p>Trafik ölçütleri Spark'tan değil, SUMO'nun kendi çıktı dosyalarından hesaplandı. Bekleme ve seyahat süresi, tamamlanan yolculukların yanında süre sonunda hâlâ ağda olan araçların birikmiş değerlerini de içerir; aksi hâlde tıkanan bir kontrol olduğundan iyi görünürdü. Ağa hiç giremeyen araçlar bu sayılara dahil değildir.</p>
+<div class="iki">
+<h2>IV. Kontrol Yöntemi</h2>
+<h3>A. Sabit Plan</h3>
+<p>Karşılaştırmanın adil olması için sabit planın yeşil süreleri Webster yaklaşımıyla [1] hesaplanmıştır. Kritik akım oranı <span class="v">y<sub>i</sub></span>, ölçülen şerit talebinin <span class="v">s</span> = 1.900 araç/saat/şerit doygun akım varsayımına oranıdır:</p>
+<div class="dn"><span><i>y<sub>i</sub></i> = <i>q<sub>i</sub></i> / <i>s</i> ,&nbsp;&nbsp; <i>g<sub>i</sub></i> = <span class="kesir"><span><i>y<sub>i</sub></i></span><span><i>y</i><sub>ana</sub> + <i>y</i><sub>yan</sub></span></span> <i>G</i></span><span>(1)</span></div>
+<p>Burada <span class="v">G</span>, <span class="v">C</span> = 90 s çevrimden geçiş fazları çıkarıldığında kalan toplam yeşildir. Her yeşil en az 20 s tutulmuştur. Elde edilen ana/yan süreler K1'de 58/20, K2'de 46/32, K3'te 64/20 saniyedir.</p>
+<h3>B. Yoğunluk Düzeyi ve Histerezis</h3>
+<p>Tamamlanan <span class="v">k</span>. pencerenin ortalama kuyruğu <span class="v">Q<sub>k</sub></span> olsun. Düzey <span class="v">L<sub>k</sub></span>, giriş eşikleri <span class="v">E</span> ve daha düşük çıkış eşikleri <span class="v">X</span> ile belirlenir:</p>
+<div class="dn"><span><i>L<sub>k</sub></i> = yüksek, &nbsp;<i>Q<sub>k</sub></i> ≥ <i>E<sub>y</sub></i> ya da (<i>L</i><sub>k−1</sub> = yüksek ve <i>Q<sub>k</sub></i> ≥ <i>X<sub>y</sub></i>)</span><span>(2)</span></div>
+<p>Orta düzey aynı biçimde <span class="v">E<sub>o</sub></span> ve <span class="v">X<sub>o</sub></span> ile tanımlanır, kalan durum düşüktür. Kullanılan değerler <span class="v">E<sub>o</sub></span>/<span class="v">X<sub>o</sub></span> = 6/4 ve <span class="v">E<sub>y</sub></span>/<span class="v">X<sub>y</sub></span> = 11/8 araçtır. Giriş eşikleri, normal talepli sabit plan koşularındaki kuyruk dağılımının 75. ve 95. yüzdeliklerinden (5,8 ve 10,8) seçilmiştir. İki plan değişikliği arasında en az 90 simülasyon saniyesi, yüksek düzeyde ayrıca üç ardışık pencere aranır.</p>
+<h3>C. İlk Kural: Yeşil Aktarımı</h3>
+<p>Ana deneyde düşük düzey sabit planı seçer, orta düzey yürürlükteki planı korur. Yüksek düzeyde kuyruğu büyük yöne, 90 s çevrim korunarak en çok 15 s yeşil aktarılır.</p>
+<h3>D. Son Kural: Araç Uyarmalı Sınırlar</h3>
+<p>Son kuralda karar servisi yeşilin süresini değil sınırlarını seçer (Tablo II): düşük düzeyde kısa, orta ve yüksek düzeyde geniş küme. SUMO'nun araç uyarmalı denetleyicisi yeşili <span class="v">g</span><sub>min</sub> kadar sürdürür, araç geldikçe <span class="v">g</span><sub>max</sub> değerine kadar uzatır, araç kesilince bitirir. Yavaş katman (karar servisi) ile hızlı katman (araç algılama) böylece ayrılır.</p>
+<div class="tb">TABLO II<br><span>Yeşil süre sınırları, en az–en çok, ana / yan (s)</span></div>
+<table><thead><tr><th>Küme</th><th>K1</th><th>K2</th><th>K3</th></tr></thead><tbody>
+<tr><td>Kısa</td><td>15–40 / 8–20</td><td>15–40 / 8–25</td><td>20–44 / 15–20</td></tr>
+<tr><td>Geniş</td><td>15–60 / 8–30</td><td>15–60 / 8–35</td><td>20–75 / 15–30</td></tr></tbody></table>
+<h3>E. Güvenli Plan Geçişi</h3>
+<p>Komut geldiği anda uygulanırsa sarı faz atlanabilir ya da kısalabilir. Bu nedenle köprü komutu bekletir ve yalnızca çevrimin ilk adımında, iki planın ışık dizisi aynıyken uygular. Gerçek SUMO ağındaki testte sabit planlar arasındaki 18 geçişin tamamında sarı süreleri korunmuştur.</p>
 
-<h2>7. Ana deney sonuçları</h2>
-<div class="tb">Tablo 3. Sabit ve ilk adaptif kontrol, üç tohum ortalaması</div>
+<h2>V. Deneysel Tasarım</h2>
+<p>Ana deney 4 senaryo × 2 kontrol × 3 tohum = 24 koşudur. Aynı tohumda iki kontrol aynı ağı, talebi, süreyi ve başlangıç planını kullanır. Parametreler ana deneyden önce, 21 Aralık'ta dondurulmuştur. Araç uyarmalı kural aynı dört senaryo ve üç tohumla 12 koşuda ölçülmüş, ana deneydeki sabit koşularla karşılaştırılmıştır.</p>
+<p>Trafik ölçütleri Spark'tan değil SUMO çıktılarından hesaplanır. Bekleme, seyahat süresi, hız ve duruş ortalamaları, süre sonunda ağda kalan araçların birikmiş değerlerini de içerir; aksi hâlde tıkanan bir kontrol olduğundan iyi görünürdü. Ağa giremeyen araçlar dahil değildir. Yüzde değişim (3), uçtan uca gecikme (4) ile hesaplanır:</p>
+<div class="dn"><span>Δ = 100 (<i>m</i><sub>adaptif</sub> − <i>m</i><sub>sabit</sub>) / <i>m</i><sub>sabit</sub></span><span>(3)</span></div>
+<div class="dn"><span><i>T</i><sub>uçtan uca</sub> = <i>t</i><sub>uygulama</sub> − <i>t</i><sub>ölçüm</sub></span><span>(4)</span></div>
+<p>Burada <span class="v">t</span><sub>ölçüm</sub>, kararın dayandığı penceredeki son ölçümün üretildiği, <span class="v">t</span><sub>uygulama</sub> planın TraCI ile uygulandığı gerçek zamandır.</p>
+
+<h2>VI. Bulgular</h2>
+<h3>A. İlk Kural</h3>
+<p>İlk kural dört senaryoda da ortalama beklemeyi artırmıştır (Tablo III). Ana yol yoğunluğunda bekleme üç katını aşmış, akış %23,7 azalmıştır. Yan yol yoğunluğu ve şerit kapanmasında ortalamalar sabit plana yakındır; bu iki senaryoda en uzun şerit kuyruğu kısalmıştır.</p>
+<div class="tb">TABLO III<br><span>Sabit plan ve ilk kural, üç tohum ortalaması</span></div>
 <div class="sag">{{ANA}}</div>
-<p>Değişim, (adaptif − sabit) / sabit olarak hesaplanır. Akış ve hızda artış, diğer ölçütlerde azalış iyidir.</p>
-<ul>
-<li><b>Ana yol yoğunluğunda adaptif kontrol açıkça kötüdür.</b> Bekleme üç katını aşmış, saatlik akış yaklaşık dörtte bir azalmıştır.</li>
-<li><b>Normal talepte de bekleme artmıştır.</b> İyi ayarlanmış sabit plana gereksiz müdahale zarar vermiştir.</li>
-<li><b>Yan yol yoğunluğu ve şerit kapanmasında ortalamalar birbirine yakındır.</b> Bu iki senaryoda en uzun şerit kuyruğu kısalmıştır.</li></ul>
-<figure class="orta">{{F_BEKLEME}}<figcaption>Şekil 3. Ortalama bekleme. Çubuklar üç tohumun ortalaması, çizgiler standart sapmadır. lane_closure: şerit kapanması, side_surge: yan yol yoğunluğu, surge: ana yol yoğunluğu.</figcaption></figure>
-<figure class="orta">{{F_KUYRUK}}<figcaption>Şekil 4. Ağdaki tüm şeritlerin toplam kuyruk uzunluğu, zaman ortalaması.</figcaption></figure>
-
-<h2>8. Sistem ölçümleri</h2>
-<div class="tb">Tablo 4. Ana deneydeki 12 adaptif koşu</div>
-<table><thead><tr><th>Ölçüt</th><th>Değer</th></tr></thead><tbody>
-<tr><td>Uygulanan plan komutu</td><td>137</td></tr>
-<tr><td>Uçtan uca gecikme, ortanca (koşular arası aralık)</td><td>2.617–3.020 ms</td></tr>
-<tr><td>Uçtan uca gecikme, %95'lik değer (koşular arası aralık)</td><td>2.821–3.282 ms</td></tr>
-<tr><td>İşlenen kayıt</td><td>0,52 metrik satırı / gerçek saniye</td></tr>
-<tr><td>Veri akışının sürekliliği</td><td>36 kavşak–koşu dizisinin hiçbirinde pencere boşluğu yok</td></tr></tbody></table>
-<p>Uçtan uca gecikme, ölçümün üretilmesinden kararın SUMO'da uygulanmasına kadar geçen gerçek süredir. Koşuların bir bölümü ortak altyapıda ikişerli çalıştığı için bu değerler kapasite sınırı olarak okunmamalıdır.</p>
-
-<h2>9. İlk kural neden kaybetti, nasıl geliştirildi?</h2>
-<p>Kaybın nedenlerini plan kayıtları ve ayrı denemelerle inceledik. Üç bulgu öne çıktı:</p>
-<ul>
-<li><b>K3 darboğazdır.</b> Yalnız K3'e ana yol önceliği verilen denemede ortalama bekleme normal talepte 24,31 saniyeden 73,67 saniyeye çıktı. K1 ya da K2'ye öncelik vermek çok daha az zarar verdi.</li>
-<li><b>Yeşil süre, araç gelmese de sürüyordu.</b> Planlar 90 saniyelik çevrim içinde yeşili yalnızca iki yön arasında kaydırıyordu.</li>
-<li><b>Karar geriden geliyordu.</b> Koşular 5 kat hızda yapıldığı için 24 gerçek saniyelik pencere 120 simülasyon saniyesine karşılık gelir.</li></ul>
-<h3>Geliştirme adımları</h3>
-<ol>
-<li><b>Güvenli faz geçişi.</b> Eski sürüm plan değiştirirken sarı fazı atlayabiliyor ya da kısaltabiliyordu. Yeni plan artık çevrim sınırında uygulanıyor; geçiş testinde 18 plan çiftinin tamamı sarı sürelerini korudu.</li>
-<li><b>Yön histerezisi.</b> Ana ve yan öncelik arasında geçmek için karşı yönün iki ardışık pencerede en az 2 araç önde olması istendi.</li>
-<li><b>Araç uyarmalı kontrol.</b> Karar servisi artık yoğunluk düzeyine göre yeşilin alt ve üst sınırlarını seçer: düşük düzeyde kısa, orta ve yüksek düzeyde geniş sınırlar. SUMO yeşili bu sınırlar içinde araç geldikçe uzatır, araç kesilince bitirir. İlk sürümde K3'ün ana yeşili en çok 64 saniyeydi.</li>
-<li><b>K3 sınırının ayarı.</b> İlk araç uyarmalı sürüm ana yol yoğunluğunda beklemeyi yalnızca %9,7 azalttı. Benzetimde 16 aday denendi (tohum 1–3 ve 24–33); en iyisi, yoğun trafikte K3 ana yeşilinin üst sınırını 75 saniyeye çıkarmaktı. Seçilen aday 14–23 numaralı tohumlarda sınandı, sonra gerçek hatta 12 koşuyla ölçüldü.</li></ol>
-<div class="tb">Tablo 5. Araç uyarmalı kontrolde yeşil sınırları, ana / yan (saniye)</div>
-<table><thead><tr><th>Sınır kümesi</th><th>K1</th><th>K2</th><th>K3</th></tr></thead><tbody>
-<tr><td>Kısa (düşük düzey)</td><td>15–40 / 8–20</td><td>15–40 / 8–25</td><td>20–44 / 15–20</td></tr>
-<tr><td>Geniş (orta ve yüksek düzey)</td><td>15–60 / 8–30</td><td>15–60 / 8–35</td><td>20–75 / 15–30</td></tr></tbody></table>
-
-<h3>Gerçek veri hattında sonuç</h3>
-<p>Araç uyarmalı kural, ana deneyin dört senaryosu ve üç tohumuyla gerçek veri hattında çalıştırıldı. Karşılaştırılan sabit koşular ana deneydekilerdir.</p>
-<div class="tb">Tablo 6. Sabit ve araç uyarmalı kontrol, üç tohum ortalaması</div>
-<div class="sag">{{UYARMALI}}</div>
-<figure>{{F_GERCEK}}<figcaption>Şekil 5. Ortalama bekleme (saniye), üç tohum ortalaması, gerçek veri hattı.</figcaption></figure>
-<p>Kazanç ana yol yoğunluğunda en küçüktür, ama artık üç tohumda da vardır. K3 sınırının 64 saniyeden 75 saniyeye çıkması her senaryoya yaramadı: şerit kapanmasında ortalama bekleme 12,32 saniyeden 14,12 saniyeye çıktı ve sabit planın (30,58) altında kaldı. Bütün koşular Ek B'dedir.</p>
-<div class="tb">Tablo 7. Kontrol sürümleri, ana yol yoğunluğunda ortalama bekleme (saniye)</div>
+<h3>B. Kaybın Nedenleri</h3>
+<p>Plan kayıtları ve ayrı denemeler üç neden göstermiştir. <i>Birincisi</i>, K3 darboğazdır: yalnız K3'e ana yol önceliği verilen denemede ortalama bekleme normal talepte 24,31 s'den 73,67 s'ye çıkmıştır; aynı öncelik K1 ya da K2'de çok daha az zarar vermiştir. <i>İkincisi</i>, planlar yeşili yalnızca iki yön arasında kaydırdığı için yeşil, araç gelmese de sürmüştür. <i>Üçüncüsü</i>, 120 simülasyon saniyelik pencere nedeniyle karar talebin gerisinden gelmiştir.</p>
+<h3>C. Kuralın Geliştirilmesi</h3>
+<p>Kural dört adımda geliştirilmiştir (Tablo IV): güvenli plan geçişi; öncelik yönünün değişmesi için karşı yönün iki ardışık pencerede en az 2 araç önde olması; araç uyarmalı sınırlar; K3 üst sınırının ayarı. Son adımda 16 aday benzetimle 1–3 numaralı tohumlarda, umut verenler ayrıca 24–33 numaralı tohumlarda denenmiştir. En iyi aday, geniş kümede K3 ana yeşilinin üst sınırını 64 s'den 75 s'ye çıkarmaktır.</p>
+<div class="tb">TABLO IV<br><span>Ana yol yoğunluğunda kural sürümleri: ortalama bekleme (s)</span></div>
 <div class="sag1">{{SURUMLER}}</div>
-<p>Son sürümün 12 koşusunda 96 plan komutu uygulandı. Koşu başına ortanca uçtan uca gecikme 8.819–17.821 ms arasındadır; kararın üretilmesine kadar geçen ortanca süre 2.387–3.003 ms'dir. Aradaki farkın büyük bölümü, komutun çevrim sınırını beklemesidir. Bu nedenle değerler Tablo 4 ile doğrudan karşılaştırılamaz.</p>
-
-<h3>Yeni tohumlarda benzetim</h3>
-<p>K3 sınırı seçilirken kullanılmayan 14–23 numaralı tohumlar hızlı benzetimle çalıştırıldı. Bu benzetimde geniş sınır kümesi koşu boyunca sabit tutulur; Kafka, Spark ve karar servisi çalışmaz. Şerit kapanması bu benzetimde denenmedi.</p>
-<div class="tb">Tablo 8. Benzetim, tohum 14–23: ortalama bekleme (saniye)</div>
+<h3>D. Son Kural</h3>
+<p>Son kural, 12 koşunun tamamında ortalama beklemeyi sabit planın altına indirmiştir (Tablo V, Şekil 4). Tabloda verilen yedi ölçütün senaryo ortalamaları da dört senaryoda iyileşmiştir. Kazanç ana yol yoğunluğunda en küçüktür. K3 sınırının 64 s'den 75 s'ye çıkarılması bu senaryoda beklemeyi 67,28 s'den 54,35 s'ye indirmiş, şerit kapanmasında ise 12,32 s'den 14,12 s'ye çıkarmıştır.</p>
+<figure>{{F_GERCEK}}<figcaption>Şekil 4. Ortalama bekleme (s), üç tohum ortalaması, gerçek veri hattı.</figcaption></figure>
+<div class="tb">TABLO V<br><span>Sabit plan ve son kural, üç tohum ortalaması</span></div>
+<div class="sag">{{UYARMALI}}</div>
+<div class="tb">TABLO VI<br><span>Beklemede tohumlar arası yayılım (s), ortalama ± standart sapma</span></div>
+<div class="sag1">{{YAYILIM}}</div>
+<h3>E. Ayrılmış Tohumlarda Sınama</h3>
+<p>K3 sınırı, seçimde kullanılmayan 14–23 numaralı tohumlarda hızlı benzetimle sınanmıştır (Tablo VII). Bu benzetimde geniş küme koşu boyunca sabit tutulur; Kafka, Spark ve karar servisi çalışmaz. Yeni sınır ana yol yoğunluğunda on tohumun onunda da 64 s sınırından iyidir; normal talepte 0,8 s, yan yol yoğunluğunda 1,9 s geridedir. Şerit kapanması bu benzetimde denenmemiştir.</p>
+<div class="tb">TABLO VII<br><span>Ayrılmış tohumlarda (14–23) benzetim: ortalama bekleme (s)</span></div>
 <div class="sag1">{{BENZETIM}}</div>
-<p>Yeni sınır ana yol yoğunluğunda on tohumun onunda da eskisinden iyidir. Normal talepte 0,8 ve yan yol yoğunluğunda 1,9 saniye geridedir; bu iki fark, sabit plana göre kazancın yanında küçüktür.</p>
-
-<h2>10. Tartışma ve sınırlar</h2>
-<p>Adaptif olmak tek başına kazanç sağlamadı. İlk kural yerel kuyruğa bakıp yeşili kaydırdı, ama koridorun darboğazını zorladığı için toplam bekleme arttı. Kazanç, yeşili gelen araca göre bitirebilen kuralla geldi. Sonuçlar şu sınırlarla okunmalıdır:</p>
+<h3>F. Sistem Başarımı</h3>
+<p>Ana deneyde gecikmenin büyük bölümü pencerenin tamamlanması ve karar aşamasındadır (Tablo VIII). Son kuralda uçtan uca gecikme artmıştır, çünkü komut çevrim başını bekler; karara kadar geçen sürenin koşu ortancaları 2.387–3.003 ms'dir. Kayıt hızı ve süreklilik yalnızca ana deneyde ölçülmüştür. Koşuların bir bölümü ortak altyapıda eşzamanlı yürütüldüğünden değerler kapasite sınırı olarak okunmamalıdır.</p>
+<div class="tb">TABLO VIII<br><span>Sistem ölçütleri, 12'şer adaptif koşu</span></div>
+<table><thead><tr><th>Ölçüt</th><th>İlk kural</th><th>Son kural</th></tr></thead><tbody>
+<tr><td>Uygulanan komut</td><td>137</td><td>96</td></tr>
+<tr><td>Uçtan uca gecikme, koşu ortancaları (ms)</td><td>2.617–3.020</td><td>8.819–17.821</td></tr>
+<tr><td>Uçtan uca gecikme, koşuların 95. yüzdeliği (ms)</td><td>2.821–3.282</td><td>–</td></tr>
+<tr><td>İşlenen metrik satırı / gerçek s</td><td>0,52</td><td>–</td></tr>
+<tr><td>Pencere boşluğu olan dizi</td><td>0 / 36</td><td>–</td></tr></tbody></table>
+<h2>VII. Tartışma ve Sınırlar</h2>
+<p>Adaptif olmak tek başına kazanç sağlamamıştır. İlk kural yerel kuyruğa bakarak yeşili kaydırmış, ancak koridorun darboğazını zorladığı için toplam beklemeyi artırmıştır. Kazanç, yeşili gelen araca göre bitirebilen kuralla elde edilmiştir. Sonuçlar şu sınırlarla okunmalıdır:</p>
 <ul>
-<li>Araç uyarmalı kural parametre dondurmasından ve ilk sonuçlardan sonra eklendi, K3 sınırı da ilk araç uyarmalı koşulardan sonra bir kez daha ayarlandı. İlk 24 koşu olduğu gibi korunmuştur.</li>
-<li>Kuralın yeşil sınırları 1–3 numaralı tohumlara bakılarak seçildi; gerçek hat koşuları da aynı tohumlardır. Görülmemiş tohumlardaki kanıt yalnızca benzetimdendir.</li>
-<li>Karşılaştırma 90 saniyelik sabit planladır. Sabit çevrim 45 saniyeye indirildiğinde bekleme normal talepte 18,17 saniyeye iniyor, ana yol yoğunluğunda 115,60 saniyeye çıkıyor; kazancın bir bölümü kısa çevrimden gelir.</li>
-<li>Son sürümün koşuları altışarlı, ortak altyapıda çalıştı. Tekil komutlarda uçtan uca gecikme 36 saniyeye kadar çıktı.</li>
-<li>Benzetim iyimser olabilir: ilk araç uyarmalı sürümde, ana yol yoğunluğu tohum 1 için 60,88 saniye verdi, gerçek hat 83,29 saniye ölçtü. Tablo 8'deki kazanç büyüklükleri kesin tahmin sayılmaz.</li>
-<li>Ana deneyde senaryo başına üç tohum vardır; istatistiksel anlamlılık iddiası yoktur.</li>
-<li>Talep sentetiktir, doygun akım varsayımdır; sahada ölçüm yapılmadı.</li>
+<li>Araç uyarmalı kural parametre dondurmasından ve ana deneyden sonra eklenmiş, K3 sınırı bir kez daha ayarlanmıştır. Ana deneyin 24 koşusu değiştirilmemiştir.</li>
+<li>Yeşil sınırları 1–3, K3 sınırı ayrıca 24–33 numaralı tohumlara bakılarak seçilmiştir. Gerçek hat koşuları 1–3 numaralı tohumlardır; ayrılmış tohumlardaki kanıt yalnızca benzetimdendir.</li>
+<li>Yüksek düzey eşiği temkinlidir. Kalibrasyonda ana yol yoğunluğunun 1200–2400 s arasındaki medyan kuyruğu 8,4 araç, giriş eşiği 11'dir; ilk kural yoğunluğun bir bölümünde öncelikli plana geçmeyebilir. Son kuralda orta düzey de geniş kümeyi seçtiği için bu etki azalır.</li>
+<li>Kazancın bir bölümü kısa çevrimden gelir. Sabit çevrim 45 s'ye indirildiğinde ortalama bekleme normal talepte 18,17 s'ye inmiş, ana yol yoğunluğunda 115,60 s'ye çıkmıştır.</li>
+<li>Benzetim iyimser olabilir: K3 sınırı 64 s iken ana yol yoğunluğu, tohum 1 için 60,88 s vermiş, gerçek hatta 83,29 s ölçülmüştür.</li>
+<li>Son kuralın koşuları altışarlı yürütülmüş, tekil komutlarda uçtan uca gecikme 36 s'ye kadar çıkmıştır.</li>
+<li>Senaryo başına üç tohum vardır; istatistiksel anlamlılık iddia edilmez. Talep sentetiktir, doygun akım varsayımdır.</li>
 <li>Yoğunlukta bazı araçlar bulvar yerine ara sokaklara yönelir. Bu durum iki kontrolü de etkiler.</li></ul>
 
-<h2>11. Sonuç</h2>
-<p>SUMO'dan karara ve tekrar SUMO'ya uzanan kapalı döngü, 24 koşuyu tamamladı. Ölçülen 12 adaptif koşuda pencere boşluğu görülmedi; ortanca 2,6–3,0 saniye uçtan uca gecikme ölçüldü. İlk eşik kuralı sabit planı geçemedi. Nedeni ayrıştırıldıktan sonra geliştirilen araç uyarmalı kural, gerçek hatta ve benzetimde dört senaryonun da ortalama beklemesini düşürdü. Denenen koşullarda bu kural sabit plandan daha verimlidir. Sonraki adım, kuralı gerçek veri hattında yeni tohumlarla ve sahadan alınmış talep verisiyle sınamaktır.</p>
+<h2>VIII. Sonuç</h2>
+<p>SUMO'dan karara ve yeniden SUMO'ya uzanan kapalı döngü kurulmuş ve ana deneyde koşu ortancası 2,6–3,0 s uçtan uca gecikmeyle çalışmıştır. İlk eşik kuralı sabit planı geçememiştir. Nedenleri ayrıştırıldıktan sonra geliştirilen araç uyarmalı kural, denenen koşullarda ortalama beklemeyi dört senaryoda %27,1–%62,0 azaltmıştır. Sonraki adım, kuralın gerçek veri hattında yeni tohumlarla ve sahadan alınmış talep verisiyle sınanmasıdır.</p>
 
-<h2>12. Yeniden çalıştırma</h2>
-<p>Kurulum adımları depodaki README dosyasındadır; servisler <code>docker compose up -d --build</code> ile başlar. Depodaki varsayılan ayar araç uyarmalı kuraldır. Ana deneydeki kural, <code>config/config.yaml</code> içinde <code>plan_for_level</code> altında açıklanan eski ayarla seçilir; faz geçişi ve yön histerezisi düzeltmeleri kodda kaldığı için ilk sonuçları birebir üretmek 22 Aralık tarihli kod sürümünü gerektirir.</p>
+<h2>Yeniden Üretilebilirlik</h2>
+<p>Kaynak kod, ağ, senaryolar ve ölçüm tabloları açık depodadır: github.com/alhamtekn/adaptif-trafik-sinyal. Sistem <code>docker compose up -d --build</code> ile başlar; adımlar README dosyasındadır. Varsayılan ayar son kuraldır. İlk kural <code>plan_for_level</code> ayarıyla seçilir; plan geçişi ve yön histerezisi düzeltmeleri kodda kaldığından ana deneyi birebir üretmek 22 Aralık tarihli kod sürümünü gerektirir.</p>
+<p>Üçüncü taraf bileşenler: Eclipse SUMO, Apache Kafka, Apache Spark, ClickHouse, Grafana ve grafana-clickhouse-datasource, Docker Compose; Python kütüphaneleri traci, sumolib, confluent-kafka, clickhouse-connect, PyYAML, pandas, matplotlib.</p>
 
-<h2>Kaynaklar ve üçüncü taraf yazılımlar</h2>
-<ul>
-<li>Harita verisi: OpenStreetMap katkıcıları, Open Database License (ODbL), openstreetmap.org</li>
-<li>Eclipse SUMO, netconvert ve TraCI (trafik benzetimi)</li>
-<li>Apache Kafka (mesaj akışı), Apache Spark Structured Streaming (pencere analizi)</li>
-<li>ClickHouse (saklama), Grafana ve grafana-clickhouse-datasource eklentisi (gösterge paneli), Docker Compose (servis yönetimi)</li>
-<li>Python kütüphaneleri: traci, sumolib, confluent-kafka, clickhouse-connect, PyYAML, pandas, matplotlib</li>
-<li>F. V. Webster, <i>Traffic Signal Settings</i>, Road Research Technical Paper No. 39, 1958 (yeşil payı yaklaşımı)</li></ul>
+<h2>Kaynaklar</h2>
+<ol class="kay">
+<li>F. V. Webster, "Traffic signal settings," Road Research Laboratory, London, U.K., Road Research Tech. Paper 39, 1958.</li>
+<li>P. A. Lopez <i>et al.</i>, "Microscopic traffic simulation using SUMO," in <i>Proc. 21st IEEE Int. Conf. Intell. Transp. Syst. (ITSC)</i>, 2018, pp. 2575–2582.</li>
+<li>A. Wegener, M. Piórkowski, M. Raya, H. Hellbrück, S. Fischer, and J.-P. Hubaux, "TraCI: An interface for coupling road traffic and network simulators," in <i>Proc. 11th Commun. Netw. Simul. Symp.</i>, 2008, pp. 155–163.</li>
+<li>J. Kreps, N. Narkhede, and J. Rao, "Kafka: A distributed messaging system for log processing," in <i>Proc. NetDB Workshop</i>, 2011.</li>
+<li>M. Armbrust <i>et al.</i>, "Structured Streaming: A declarative API for real-time applications in Apache Spark," in <i>Proc. ACM SIGMOD Int. Conf. Manage. Data</i>, 2018, pp. 601–613.</li>
+<li>OpenStreetMap katkıcıları, "OpenStreetMap," Open Database License (ODbL). [Çevrimiçi]. openstreetmap.org</li>
+<li>ClickHouse, "ClickHouse documentation." [Çevrimiçi]. clickhouse.com/docs</li>
+<li>Grafana Labs, "Grafana documentation." [Çevrimiçi]. grafana.com/docs</li></ol>
 
-<h2 class="sayfa">Ek A. Ana deneyin 24 koşusu</h2>
+</div>
+<div class="ekler">
+<h2>Ek A. Ana Deneyin 24 Koşusu</h2>
+<div class="tb">TABLO IX<br><span>Koşu bazında sonuçlar (süreler s, hız m/s)</span></div>
 <div class="ek sag">{{EK}}</div>
-<h2 class="sayfa">Ek B. Araç uyarmalı kontrolün 12 gerçek hat koşusu</h2>
+<h2>Ek B. Son Kuralın 12 Koşusu</h2>
+<div class="tb">TABLO X<br><span>Gerçek veri hattı, koşu bazında ortalama bekleme (s)</span></div>
 <div class="ek sag1">{{EK2}}</div>
+</div>
 </body></html>
