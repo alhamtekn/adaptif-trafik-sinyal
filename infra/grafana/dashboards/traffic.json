@@ -62,7 +62,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT tls_id AS kavşak, argMax(active_program, window_end) AS plan, round(argMax(avg_queue_main, window_end),1) AS ana_kuyruk, round(argMax(avg_queue_side, window_end),1) AS yan_kuyruk FROM traffic.tls_metrics FINAL WHERE run_id = '${run}' GROUP BY tls_id ORDER BY tls_id"
+          "rawSql": "SELECT tls_id AS `kavşak`, argMax(active_program, window_end) AS plan, round(argMax(avg_queue_main, window_end),1) AS ana_kuyruk, round(argMax(avg_queue_side, window_end),1) AS yan_kuyruk FROM traffic.tls_metrics FINAL WHERE run_id = '${run}' GROUP BY tls_id ORDER BY tls_id"
         }
       ],
       "id": 2,
@@ -369,7 +369,7 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT decided_ts AS zaman, round(sim_time) AS sim_sn, tls_id AS kavşak, prev_program AS eski, program AS yeni, reason AS düzey, round(avg_queue,1) AS kuyruk FROM traffic.decisions WHERE run_id = '${run}' ORDER BY decided_at DESC LIMIT 100"
+          "rawSql": "SELECT decided_ts AS zaman, round(sim_time) AS sim_sn, tls_id AS `kavşak`, prev_program AS eski, program AS yeni, reason AS `düzey`, round(avg_queue,1) AS kuyruk FROM traffic.decisions WHERE run_id = '${run}' ORDER BY decided_at DESC LIMIT 100"
         }
       ],
       "id": 9,
