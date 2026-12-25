@@ -89,8 +89,22 @@ OLCUT = [("waiting_time", "Bekleme (sn)", 2, False), ("travel_time", "Seyahat s�
          ("throughput_veh_h", "Akış (araç/sa)", 0, True), ("avg_speed", "Ortalama hız (m/sn)", 2, True),
          ("stops", "Araç başına duruş", 2, False), ("queue_len_m_mean", "Ağdaki toplam kuyruk (m)", 1, False),
          ("unfinished", "Süre sonunda ağda kalan", 1, False)]
-satir = [(e, *(f'{s(kar[k, m][0], n)} → {s(kar[k, m][1], n)}<br>{fark(*kar[k, m], ar)}' for k in SEN)) for m, e, n, ar in OLCUT]
-t_ilk = tablo(["Ölçüt (sabit → ilk adaptif)", *SEN.values()], satir, "tek")
+
+
+def olcut_tablosu(kar, ad):
+    satir = [(e, *(f'{s(kar[k, m][0], n)} → {s(kar[k, m][1], n)}<br>{fark(*kar[k, m], ar)}' for k in SEN))
+             for m, e, n, ar in OLCUT]
+    return tablo([f"Ölçüt (sabit → {ad})", *SEN.values()], satir, "tek")
+
+
+t_ilk = olcut_tablosu(kar, "ilk kural")
+son = {(k, t): gercek(k, t) for k in SEN for t in (1, 2, 3)}
+if all(son.values()):
+    kar2 = {(k, m): (kar[k, m][0], mean(son[k, t][m] for t in (1, 2, 3))) for k in SEN for m, *_ in OLCUT}
+    iyilesen = sum((kar2[k, m][1] > kar2[k, m][0]) == ar for k in SEN for m, _, _, ar in OLCUT)
+    t_son = olcut_tablosu(kar2, "araç uyarmalı") + f"<p>28 karşılaştırmanın {iyilesen} tanesi iyileşti.</p>"
+else:
+    t_son = "<p>Bütün gerçek koşular bitince dolacak.</p>"
 
 yon = oku("yon-histerezisi/yon-histerezisi-sonuclari.csv")
 satir = []
@@ -121,19 +135,22 @@ h2{{font-size:20px;margin:44px 0 4px;color:#1f4e79}}p{{max-width:72ch;margin:0 0
 th{{background:#1f4e79;color:#fff;font-weight:600;text-align:right;padding:9px 12px;vertical-align:bottom}}
 td{{padding:8px 12px;border-bottom:1px solid #dde2e7;text-align:right;white-space:nowrap}}
 th:first-child,td:first-child{{text-align:left;font-weight:600}}.ort td{{background:#f3f5f7;font-weight:600}}
-.iyi{{color:#0b6b4f;font-weight:600}}.kotu{{color:#b3361b;font-weight:600}}i{{color:#59636e}}
+.iyi{{color:#0b6b4f;font-weight:600}}.kotu{{color:#b3361b;font-weight:600}}i{{color:#59636e}}summary{{cursor:pointer;color:#1f4e79;font-weight:600;padding:8px 0}}
 </style></head><body><main>
 <h1>Deney sonuçları: sabit ve adaptif sinyal kontrolü</h1>
 <p class="alt">İzmit, Gazi Mustafa Kemal Bulvarı, üç kavşak. Güncelleme: {datetime.now():%d.%m.%Y %H.%M}</p>
 <p class="durum">{durum}</p>
-<h2>1. Araç uyarmalı kontrol, gerçek veri hattı</h2>
-<p>SUMO, Kafka, Spark ve karar servisi birlikte çalıştı. Sabit değerler, aynı tohumla yapılan ana deney koşularındandır.</p>{t_gercek}
-<h2>2. Araç uyarmalı kontrol, yeni tohumlarda benzetim</h2>
+<h2>1. Son sistem: araç uyarmalı kontrol</h2>
+<p>Üç tohum ortalaması, gerçek veri hattı. SUMO, Kafka, Spark ve karar servisi birlikte çalıştı.</p>{t_son}
+<h2>2. Son sistem, koşu koşu</h2>
+<p>Sabit değerler, aynı tohumla yapılan ana deney koşularındandır.</p>{t_gercek}
+<h2>3. Son sistem, yeni tohumlarda benzetim</h2>
 <p>Tohum 4–13 ortalaması. Bu tohumlar ayar yapılırken kullanılmadı. Benzetimde Kafka ve Spark çalışmaz ve sonuçlar gerçek hattan iyimser çıkar.</p>{t_ben}
-<h2>3. Kural nasıl gelişti: ana yol yoğunluğu</h2>
-<p>Ortalama bekleme, gerçek veri hattı.</p>{t_surum}
-<h2>4. İlk adaptif kural, ana deney</h2>
-<p>24 koşu, üç tohum ortalaması. İlk kural dört senaryoda da ortalama beklemeyi düşüremedi; bu sonuç değiştirilmeden korunuyor.</p>{t_ilk}
+<h2>4. Kural nasıl gelişti: ana yol yoğunluğu</h2>
+<p>Ortalama bekleme, gerçek veri hattı. Son satır bugünkü sistemdir.</p>{t_surum}
+<h2>5. Geçmiş: artık kullanılmayan ilk kural</h2>
+<p>İlk kural dört senaryoda da ortalama beklemeyi düşüremedi ve yerini araç uyarmalı kurala bıraktı. 24 koşuluk ana deney değiştirilmeden korunuyor.</p>
+<details><summary>İlk kuralın bütün ölçütlerini göster</summary>{t_ilk}</details>
 <h2>Nasıl okunmalı?</h2>
 <p>Yeşil iyileşme, kırmızı kötüleşmedir; işaret, değerin arttığını ya da azaldığını gösterir. Araç uyarmalı kural, ilk sonuçlar görüldükten sonra eklendi. Talep sentetiktir ve gerçek hatta senaryo başına üç tohum vardır; sonuçlar bu koşullar için geçerlidir.</p>
 </main></body></html>"""
